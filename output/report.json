@@ -1,0 +1,3966 @@
+{
+  "generated_by": "lending_desk local replay",
+  "scenario_count": 6,
+  "all_ok": true,
+  "scenarios": [
+    {
+      "scenario_id": "S0-ledger-room",
+      "title": "S0 借券核定间：承诺报价 / 共享批次 / 锁券归属 / 收回时刻",
+      "description": "多家出借方经接单别名报有限期参考承诺，后正式锁券；同出借方两个别名共享批次，两份确认更新批次数量；账本区分报价、为谁锁、未调用可用量与收回时间；参考量不可作可靠券源。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 7,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 36000,
+        "end_clock": "10:00:00",
+        "locks": [
+          {
+            "lock_id": "LK-LED-1",
+            "commitment_id": "C-LED-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-1",
+            "confirmed_lots": 3,
+            "recalled_lots": 1,
+            "active_lots": 2,
+            "landed_lots": 0,
+            "open_reserved_lots": 0,
+            "released_lots": 0,
+            "uncovered_available_lots": 2,
+            "fills": [],
+            "open_orders": [],
+            "no_double_support": true
+          },
+          {
+            "lock_id": "LK-LED-2",
+            "commitment_id": "C-LED-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-2",
+            "confirmed_lots": 3,
+            "recalled_lots": 3,
+            "active_lots": 0,
+            "landed_lots": 0,
+            "open_reserved_lots": 0,
+            "released_lots": 0,
+            "uncovered_available_lots": 0,
+            "fills": [],
+            "open_orders": [],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 6,
+        "total_recalled_lots": 4,
+        "total_landed_lots": 0,
+        "total_open_reserved_lots": 0,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "room_snapshot": {
+          "ts": 36000,
+          "clock": "10:00:00",
+          "batches": [
+            {
+              "batch_id": "B-LED-600000",
+              "lender_id": "L1",
+              "symbol": "600000.SH",
+              "aliases": [
+                "L1-A",
+                "L1-B"
+              ],
+              "confirmed_lots": 6,
+              "updates": [
+                {
+                  "ts": 33600,
+                  "clock": "09:20:00",
+                  "alias_id": "L1-A",
+                  "confirm_id": "CF-LED-1",
+                  "lots_added": 3,
+                  "before": 0,
+                  "after": 3
+                },
+                {
+                  "ts": 34200,
+                  "clock": "09:30:00",
+                  "alias_id": "L1-B",
+                  "confirm_id": "CF-LED-2",
+                  "lots_added": 3,
+                  "before": 3,
+                  "after": 6
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-LED-A",
+              "lender_id": "L1",
+              "alias_ids": [
+                "L1-A"
+              ],
+              "batch_id": "B-LED-600000",
+              "symbol": "600000.SH",
+              "client_id": "R-LED-1",
+              "quoted_lots": 5,
+              "locked_lots": 3,
+              "recalled_lots": 1,
+              "filled_lots": 0,
+              "reserved_lots": 0,
+              "available_lots": 2,
+              "recall_times": [
+                {
+                  "ts": 34800,
+                  "clock": "09:40:00"
+                }
+              ],
+              "lock_ids": [
+                "LK-LED-1"
+              ]
+            },
+            {
+              "commitment_id": "C-LED-B",
+              "lender_id": "L1",
+              "alias_ids": [
+                "L1-B"
+              ],
+              "batch_id": "B-LED-600000",
+              "symbol": "600000.SH",
+              "client_id": "R-LED-2",
+              "quoted_lots": 4,
+              "locked_lots": 3,
+              "recalled_lots": 3,
+              "filled_lots": 0,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [
+                {
+                  "ts": 35100,
+                  "clock": "09:45:00"
+                }
+              ],
+              "lock_ids": [
+                "LK-LED-2"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-LED-1",
+              "commitment_id": "C-LED-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-LED-600000",
+              "symbol": "600000.SH",
+              "client_id": "R-LED-1",
+              "lots": 3,
+              "locked_at": 33600,
+              "locked_clock": "09:20:00",
+              "valid_until": 43200,
+              "recalled": 1,
+              "active": 2,
+              "filled": 0,
+              "reserved": 0,
+              "available_uncalled": 2,
+              "recalls": [
+                {
+                  "ts": 34800,
+                  "clock": "09:40:00",
+                  "lots": 1,
+                  "reason": "出借方尾盘前部分收回"
+                }
+              ]
+            },
+            {
+              "lock_id": "LK-LED-2",
+              "commitment_id": "C-LED-B",
+              "lender_id": "L1",
+              "alias_id": "L1-B",
+              "batch_id": "B-LED-600000",
+              "symbol": "600000.SH",
+              "client_id": "R-LED-2",
+              "lots": 3,
+              "locked_at": 34200,
+              "locked_clock": "09:30:00",
+              "valid_until": 43200,
+              "recalled": 3,
+              "active": 0,
+              "filled": 0,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": [
+                {
+                  "ts": 35100,
+                  "clock": "09:45:00",
+                  "lots": 3,
+                  "reason": "出借方全额收回该别名锁段"
+                }
+              ]
+            }
+          ]
+        },
+        "ledger_events": [
+          {
+            "ts": 33000,
+            "kind": "QUOTE",
+            "commitment_id": "C-LED-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-1",
+            "ref_lots": 5,
+            "valid_until": 43200,
+            "message": "收到参考报价 5 手（仅报价，未锁，不可作可靠券源）"
+          },
+          {
+            "ts": 33300,
+            "kind": "QUOTE",
+            "commitment_id": "C-LED-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-2",
+            "ref_lots": 4,
+            "valid_until": 43200,
+            "message": "收到参考报价 4 手（仅报价，未锁，不可作可靠券源）"
+          },
+          {
+            "ts": 33600,
+            "kind": "CONFIRM",
+            "lock_id": "LK-LED-1",
+            "commitment_id": "C-LED-A",
+            "confirm_id": "CF-LED-1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-1",
+            "lots": 3,
+            "batch_before": 0,
+            "batch_after": 3,
+            "message": "正式锁券 3 手归属 R-LED-1（L1/L1-A/B-LED-600000）；批次确认量 0->3 手"
+          },
+          {
+            "ts": 34200,
+            "kind": "CONFIRM",
+            "lock_id": "LK-LED-2",
+            "commitment_id": "C-LED-B",
+            "confirm_id": "CF-LED-2",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-2",
+            "lots": 3,
+            "batch_before": 3,
+            "batch_after": 6,
+            "message": "正式锁券 3 手归属 R-LED-2（L1/L1-B/B-LED-600000）；批次确认量 3->6 手"
+          },
+          {
+            "ts": 34800,
+            "kind": "RECALL",
+            "lock_id": "LK-LED-1",
+            "commitment_id": "C-LED-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-1",
+            "lots": 1,
+            "reason": "出借方尾盘前部分收回",
+            "active_after": 2,
+            "message": "出借方于 09:40:00 部分收回 LK-LED-1 1 手（出借方尾盘前部分收回），收回后有效锁 2 手"
+          },
+          {
+            "ts": 35100,
+            "kind": "RECALL",
+            "lock_id": "LK-LED-2",
+            "commitment_id": "C-LED-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "client_id": "R-LED-2",
+            "lots": 3,
+            "reason": "出借方全额收回该别名锁段",
+            "active_after": 0,
+            "message": "出借方于 09:45:00 部分收回 LK-LED-2 3 手（出借方全额收回该别名锁段），收回后有效锁 0 手"
+          }
+        ],
+        "reference_guard": {
+          "quote_ref_lots": 10,
+          "segments_before_confirm": {
+            "R-X": [],
+            "R-Y": []
+          },
+          "principle": "报价参考量不进入可分配池；同一锁段的成交覆盖+在途预留不得超过有效锁量",
+          "overreserve_blocked": true,
+          "same_segment_second_client_blocked": true,
+          "guard_message": "券源超分：LK-REF 可分配 2 手，订单 O-OVER 申请预留 3 手 | 券源超分：LK-REF 可分配 0 手，订单 O-CLIENT-B 申请预留 1 手"
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S0-Q1",
+          "ts": 33000,
+          "clock": "09:10:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S0-Q2",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S0-C1",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S0-C2",
+          "ts": 34200,
+          "clock": "09:30:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S0-R1",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "RECALL",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 6,
+          "eid": "S0-R2",
+          "ts": 35100,
+          "clock": "09:45:00",
+          "type": "RECALL",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 7,
+          "eid": "S0-END",
+          "ts": 36000,
+          "clock": "10:00:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S0-Q1",
+          "ts": 33000,
+          "clock": "09:10:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-LED-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-1",
+            "ref_lots": 5,
+            "valid_until": 43200,
+            "note": "别名 A 先报参考量 5 手"
+          }
+        },
+        {
+          "eid": "S0-Q2",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-LED-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-2",
+            "ref_lots": 4,
+            "valid_until": 43200,
+            "note": "同出借方另一接单别名 B 对同一共享批次报参考 4 手"
+          }
+        },
+        {
+          "eid": "S0-C1",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-LED-1",
+            "commitment_id": "C-LED-A",
+            "confirm_id": "CF-LED-1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-1",
+            "lots": 3,
+            "valid_until": 43200,
+            "dispatch": false
+          }
+        },
+        {
+          "eid": "S0-C2",
+          "ts": 34200,
+          "clock": "09:30:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-LED-2",
+            "commitment_id": "C-LED-B",
+            "confirm_id": "CF-LED-2",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-LED-600000",
+            "symbol": "600000.SH",
+            "client_id": "R-LED-2",
+            "lots": 3,
+            "valid_until": 43200,
+            "dispatch": false,
+            "note": "两份确认引用同一批次，批次确认量 3->6 更新"
+          }
+        },
+        {
+          "eid": "S0-R1",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "RECALL",
+          "payload": {
+            "lock_id": "LK-LED-1",
+            "lots": 1,
+            "reason": "出借方尾盘前部分收回"
+          }
+        },
+        {
+          "eid": "S0-R2",
+          "ts": 35100,
+          "clock": "09:45:00",
+          "type": "RECALL",
+          "payload": {
+            "lock_id": "LK-LED-2",
+            "lots": 3,
+            "reason": "出借方全额收回该别名锁段"
+          }
+        },
+        {
+          "eid": "S0-END",
+          "ts": 36000,
+          "clock": "10:00:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    },
+    {
+      "scenario_id": "S1-normal-fill",
+      "title": "S1 普通业务：一笔锁券 + 两处足量买盘 → 分场真实卖出 4 手",
+      "description": "已核锁 4 手，V1/V2 各有 10.00×2 买盘；按整手限价发单并按场所深度拆分，得到两张分场成交；委托人可查承诺覆盖的成交与余额。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 7,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 34800,
+        "end_clock": "09:40:00",
+        "locks": [
+          {
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000",
+            "symbol": "600000.SH",
+            "client_id": "R1",
+            "confirmed_lots": 4,
+            "recalled_lots": 0,
+            "active_lots": 4,
+            "landed_lots": 4,
+            "open_reserved_lots": 0,
+            "released_lots": 0,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S1",
+                "client_id": "R1",
+                "venue": "V1",
+                "bid_id": "B-S1-V1",
+                "price": "10.00",
+                "lots": 2,
+                "ts": 34500,
+                "clock": "09:35:00"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S1",
+                "client_id": "R1",
+                "venue": "V2",
+                "bid_id": "B-S1-V2",
+                "price": "10.00",
+                "lots": 2,
+                "ts": 34500,
+                "clock": "09:35:00"
+              }
+            ],
+            "open_orders": [],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 4,
+        "total_recalled_lots": 0,
+        "total_landed_lots": 4,
+        "total_open_reserved_lots": 0,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "coverage": [
+          {
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_ids": [
+              "L2-A"
+            ],
+            "batch_id": "B-L2-600000",
+            "symbol": "600000.SH",
+            "client_id": "R1",
+            "quoted_lots": 4,
+            "locked_lots": 4,
+            "recalled_lots": 0,
+            "filled_lots": 4,
+            "reserved_lots": 0,
+            "available_lots": 0,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-S1"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S1",
+                "client_id": "R1",
+                "venue": "V1",
+                "bid_id": "B-S1-V1",
+                "price": "10.00",
+                "lots": 2,
+                "clock": "09:35:00",
+                "lock_id": "LK-S1"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S1",
+                "client_id": "R1",
+                "venue": "V2",
+                "bid_id": "B-S1-V2",
+                "price": "10.00",
+                "lots": 2,
+                "clock": "09:35:00",
+                "lock_id": "LK-S1"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0001",
+                "target_id": "T-S1",
+                "venue": "V1",
+                "qty": 2,
+                "filled": 2,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "09:35:00",
+                "lock_id": "LK-S1",
+                "tif": "IOC"
+              },
+              {
+                "order_id": "O-0002",
+                "target_id": "T-S1",
+                "venue": "V2",
+                "qty": 2,
+                "filled": 2,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "09:35:00",
+                "lock_id": "LK-S1",
+                "tif": "IOC"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "T-S1",
+            "name": "研究柜R1-600000目标卖4手",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "short_allowed": true,
+            "desired_lots": 4,
+            "limit_cents": 1000,
+            "limit_price": "10.00",
+            "freeze_at": 34200,
+            "freeze_clock": "09:30:00",
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 4,
+            "fill_ids": [
+              "F-0001",
+              "F-0002"
+            ],
+            "intention_remaining_lots": 0,
+            "open_order_lots": 0,
+            "open_order_ids": []
+          }
+        ],
+        "runs": [
+          {
+            "run_id": "S1-RUN1",
+            "target_id": "T-S1",
+            "clock": "09:35:00",
+            "status": "FILLED",
+            "kind": "RUN_TARGET",
+            "filled_lots": 4,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0001",
+              "O-0002"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-S1",
+                "commitment_id": "C-S1",
+                "lender_id": "L2",
+                "alias_id": "L2-A",
+                "batch_id": "B-L2-600000",
+                "client_id": "R1",
+                "lots": 4
+              }
+            ],
+            "message": "目标尚缺 4 手；按已核锁证据可发 4 手（可用锁 4 手，策略=segmented，TIF=IOC）"
+          }
+        ],
+        "orders": [
+          {
+            "order_id": "O-0001",
+            "target_id": "T-S1",
+            "run_id": "S1-RUN1",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 2,
+            "filled": 2,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "09:35:00",
+            "terminal_clock": "09:35:00",
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000",
+            "fill_ids": [
+              "F-0001"
+            ]
+          },
+          {
+            "order_id": "O-0002",
+            "target_id": "T-S1",
+            "run_id": "S1-RUN1",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "venue": "V2",
+            "limit": "10.00",
+            "qty": 2,
+            "filled": 2,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "09:35:00",
+            "terminal_clock": "09:35:00",
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000",
+            "fill_ids": [
+              "F-0002"
+            ]
+          }
+        ],
+        "fills": [
+          {
+            "fill_id": "F-0001",
+            "order_id": "O-0001",
+            "target_id": "T-S1",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "venue": "V1",
+            "bid_id": "B-S1-V1",
+            "price": "10.00",
+            "lots": 2,
+            "clock": "09:35:00",
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000"
+          },
+          {
+            "fill_id": "F-0002",
+            "order_id": "O-0002",
+            "target_id": "T-S1",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "venue": "V2",
+            "bid_id": "B-S1-V2",
+            "price": "10.00",
+            "lots": 2,
+            "clock": "09:35:00",
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000"
+          }
+        ],
+        "room_snapshot": {
+          "ts": 34800,
+          "clock": "09:40:00",
+          "batches": [
+            {
+              "batch_id": "B-L2-600000",
+              "lender_id": "L2",
+              "symbol": "600000.SH",
+              "aliases": [
+                "L2-A"
+              ],
+              "confirmed_lots": 4,
+              "updates": [
+                {
+                  "ts": 33600,
+                  "clock": "09:20:00",
+                  "alias_id": "L2-A",
+                  "confirm_id": "CF-S1",
+                  "lots_added": 4,
+                  "before": 0,
+                  "after": 4
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-S1",
+              "lender_id": "L2",
+              "alias_ids": [
+                "L2-A"
+              ],
+              "batch_id": "B-L2-600000",
+              "symbol": "600000.SH",
+              "client_id": "R1",
+              "quoted_lots": 4,
+              "locked_lots": 4,
+              "recalled_lots": 0,
+              "filled_lots": 4,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-S1"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-S1",
+              "commitment_id": "C-S1",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-L2-600000",
+              "symbol": "600000.SH",
+              "client_id": "R1",
+              "lots": 4,
+              "locked_at": 33600,
+              "locked_clock": "09:20:00",
+              "valid_until": 54000,
+              "recalled": 0,
+              "active": 4,
+              "filled": 4,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": []
+            }
+          ]
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S1-T",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S1-Q",
+          "ts": 33360,
+          "clock": "09:16:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S1-C",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S1-B1",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S1-B2",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 6,
+          "eid": "S1-RUN",
+          "ts": 34500,
+          "clock": "09:35:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0001",
+            "O-0002"
+          ],
+          "new_fills": [
+            "F-0001",
+            "F-0002"
+          ],
+          "new_runs": [
+            "S1-RUN1"
+          ]
+        },
+        {
+          "seq": 7,
+          "eid": "S1-END",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S1-T",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-S1",
+            "client_id": "R1",
+            "symbol": "600000.SH",
+            "desired_lots": 4,
+            "limit_cents": 1000,
+            "freeze_at": 34200,
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 1,
+            "name": "研究柜R1-600000目标卖4手"
+          }
+        },
+        {
+          "eid": "S1-Q",
+          "ts": 33360,
+          "clock": "09:16:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000",
+            "symbol": "600000.SH",
+            "client_id": "R1",
+            "ref_lots": 4,
+            "valid_until": 54000
+          }
+        },
+        {
+          "eid": "S1-C",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-S1",
+            "commitment_id": "C-S1",
+            "confirm_id": "CF-S1",
+            "lender_id": "L2",
+            "alias_id": "L2-A",
+            "batch_id": "B-L2-600000",
+            "symbol": "600000.SH",
+            "client_id": "R1",
+            "lots": 4,
+            "valid_until": 54000,
+            "dispatch": false
+          }
+        },
+        {
+          "eid": "S1-B1",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S1-V1",
+            "venue": "V1",
+            "symbol": "600000.SH",
+            "price_cents": 1000,
+            "lots": 2
+          }
+        },
+        {
+          "eid": "S1-B2",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S1-V2",
+            "venue": "V2",
+            "symbol": "600000.SH",
+            "price_cents": 1000,
+            "lots": 2
+          }
+        },
+        {
+          "eid": "S1-RUN",
+          "ts": 34500,
+          "clock": "09:35:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-S1",
+            "run_id": "S1-RUN1"
+          }
+        },
+        {
+          "eid": "S1-END",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    },
+    {
+      "scenario_id": "S2-no-buyer",
+      "title": "S2 有额度无买家：不记实际卖出，未用锁量释放",
+      "description": "已核锁 2 手但唯一买盘报价 19.90 低于限价 20.00；纸面卖单 0 成交，IOC 撤单并释放锁量；不产生任何真实成交。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 6,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 34800,
+        "end_clock": "09:40:00",
+        "locks": [
+          {
+            "lock_id": "LK-A2",
+            "commitment_id": "C-A2",
+            "lender_id": "L3",
+            "alias_id": "L3-A",
+            "batch_id": "B-L3-600002",
+            "symbol": "600002.SH",
+            "client_id": "R2",
+            "confirmed_lots": 2,
+            "recalled_lots": 0,
+            "active_lots": 2,
+            "landed_lots": 0,
+            "open_reserved_lots": 0,
+            "released_lots": 2,
+            "uncovered_available_lots": 2,
+            "fills": [],
+            "open_orders": [],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 2,
+        "total_recalled_lots": 0,
+        "total_landed_lots": 0,
+        "total_open_reserved_lots": 0,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "coverage": [
+          {
+            "commitment_id": "C-A2",
+            "lender_id": "L3",
+            "alias_ids": [
+              "L3-A"
+            ],
+            "batch_id": "B-L3-600002",
+            "symbol": "600002.SH",
+            "client_id": "R2",
+            "quoted_lots": 2,
+            "locked_lots": 2,
+            "recalled_lots": 0,
+            "filled_lots": 0,
+            "reserved_lots": 0,
+            "available_lots": 2,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-A2"
+            ],
+            "covered_fills": [],
+            "orders": [
+              {
+                "order_id": "O-0001",
+                "target_id": "T-A2",
+                "venue": "V1",
+                "qty": 2,
+                "filled": 0,
+                "remaining": 2,
+                "status": "CANCELLED",
+                "clock": "09:35:00",
+                "lock_id": "LK-A2",
+                "tif": "IOC"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "T-A2",
+            "name": "研究柜R2-600002目标卖2手（买价低于限价）",
+            "client_id": "R2",
+            "symbol": "600002.SH",
+            "short_allowed": true,
+            "desired_lots": 2,
+            "limit_cents": 2000,
+            "limit_price": "20.00",
+            "freeze_at": 34200,
+            "freeze_clock": "09:30:00",
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 0,
+            "fill_ids": [],
+            "intention_remaining_lots": 2,
+            "open_order_lots": 0,
+            "open_order_ids": []
+          }
+        ],
+        "runs": [
+          {
+            "run_id": "A2-RUN1",
+            "target_id": "T-A2",
+            "clock": "09:35:00",
+            "status": "NO_FILL",
+            "kind": "RUN_TARGET",
+            "filled_lots": 0,
+            "released_lots": 2,
+            "order_ids": [
+              "O-0001"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-A2",
+                "commitment_id": "C-A2",
+                "lender_id": "L3",
+                "alias_id": "L3-A",
+                "batch_id": "B-L3-600002",
+                "client_id": "R2",
+                "lots": 2
+              }
+            ],
+            "message": "目标尚缺 2 手；按已核锁证据可发 2 手（可用锁 2 手，策略=segmented，TIF=IOC）"
+          }
+        ],
+        "orders": [
+          {
+            "order_id": "O-0001",
+            "target_id": "T-A2",
+            "run_id": "A2-RUN1",
+            "client_id": "R2",
+            "symbol": "600002.SH",
+            "venue": "V1",
+            "limit": "20.00",
+            "qty": 2,
+            "filled": 0,
+            "remaining": 2,
+            "status": "CANCELLED",
+            "tif": "IOC",
+            "clock": "09:35:00",
+            "terminal_clock": "09:35:00",
+            "lock_id": "LK-A2",
+            "commitment_id": "C-A2",
+            "lender_id": "L3",
+            "alias_id": "L3-A",
+            "batch_id": "B-L3-600002",
+            "fill_ids": []
+          }
+        ],
+        "fills": [],
+        "room_snapshot": {
+          "ts": 34800,
+          "clock": "09:40:00",
+          "batches": [
+            {
+              "batch_id": "B-L3-600002",
+              "lender_id": "L3",
+              "symbol": "600002.SH",
+              "aliases": [
+                "L3-A"
+              ],
+              "confirmed_lots": 2,
+              "updates": [
+                {
+                  "ts": 33600,
+                  "clock": "09:20:00",
+                  "alias_id": "L3-A",
+                  "confirm_id": "CF-A2",
+                  "lots_added": 2,
+                  "before": 0,
+                  "after": 2
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-A2",
+              "lender_id": "L3",
+              "alias_ids": [
+                "L3-A"
+              ],
+              "batch_id": "B-L3-600002",
+              "symbol": "600002.SH",
+              "client_id": "R2",
+              "quoted_lots": 2,
+              "locked_lots": 2,
+              "recalled_lots": 0,
+              "filled_lots": 0,
+              "reserved_lots": 0,
+              "available_lots": 2,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-A2"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-A2",
+              "commitment_id": "C-A2",
+              "lender_id": "L3",
+              "alias_id": "L3-A",
+              "batch_id": "B-L3-600002",
+              "symbol": "600002.SH",
+              "client_id": "R2",
+              "lots": 2,
+              "locked_at": 33600,
+              "locked_clock": "09:20:00",
+              "valid_until": 54000,
+              "recalled": 0,
+              "active": 2,
+              "filled": 0,
+              "reserved": 0,
+              "available_uncalled": 2,
+              "recalls": []
+            }
+          ]
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S2-T",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S2-Q",
+          "ts": 33360,
+          "clock": "09:16:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S2-C",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S2-B1",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S2-RUN",
+          "ts": 34500,
+          "clock": "09:35:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0001"
+          ],
+          "new_fills": [],
+          "new_runs": [
+            "A2-RUN1"
+          ]
+        },
+        {
+          "seq": 6,
+          "eid": "S2-END",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S2-T",
+          "ts": 33300,
+          "clock": "09:15:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-A2",
+            "client_id": "R2",
+            "symbol": "600002.SH",
+            "desired_lots": 2,
+            "limit_cents": 2000,
+            "freeze_at": 34200,
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 1,
+            "name": "研究柜R2-600002目标卖2手（买价低于限价）"
+          }
+        },
+        {
+          "eid": "S2-Q",
+          "ts": 33360,
+          "clock": "09:16:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-A2",
+            "lender_id": "L3",
+            "alias_id": "L3-A",
+            "batch_id": "B-L3-600002",
+            "symbol": "600002.SH",
+            "client_id": "R2",
+            "ref_lots": 2,
+            "valid_until": 54000
+          }
+        },
+        {
+          "eid": "S2-C",
+          "ts": 33600,
+          "clock": "09:20:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-A2",
+            "commitment_id": "C-A2",
+            "confirm_id": "CF-A2",
+            "lender_id": "L3",
+            "alias_id": "L3-A",
+            "batch_id": "B-L3-600002",
+            "symbol": "600002.SH",
+            "client_id": "R2",
+            "lots": 2,
+            "valid_until": 54000,
+            "dispatch": false
+          }
+        },
+        {
+          "eid": "S2-B1",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-A2-V1",
+            "venue": "V1",
+            "symbol": "600002.SH",
+            "price_cents": 1990,
+            "lots": 2,
+            "note": "买价 19.90 < 卖单限价 20.00，不满足限价条件"
+          }
+        },
+        {
+          "eid": "S2-RUN",
+          "ts": 34500,
+          "clock": "09:35:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-A2",
+            "run_id": "A2-RUN1"
+          }
+        },
+        {
+          "eid": "S2-END",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    },
+    {
+      "scenario_id": "S3-partial-recall-rerun",
+      "title": "S3 只撤部分锁券 → 首次少发，共享批次更新补量 → 复办同一目标达标",
+      "description": "目标 6 手、锁 6 手；09:59 出借方仅撤回 2 手（记录收回时刻）；10:01 首次按有效 4 手发单并分场成交 4；10:04 第二别名对同一批次确认 +2；10:05 对同一已有策略目标复办，补齐剩余 2 手。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 11,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 36600,
+        "end_clock": "10:10:00",
+        "locks": [
+          {
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "confirmed_lots": 6,
+            "recalled_lots": 2,
+            "active_lots": 4,
+            "landed_lots": 4,
+            "open_reserved_lots": 0,
+            "released_lots": 0,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V1",
+                "bid_id": "B-S3-V1",
+                "price": "10.00",
+                "lots": 3,
+                "ts": 36060,
+                "clock": "10:01:00"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V2",
+                "bid_id": "B-S3-V2",
+                "price": "10.00",
+                "lots": 1,
+                "ts": 36060,
+                "clock": "10:01:00"
+              }
+            ],
+            "open_orders": [],
+            "no_double_support": true
+          },
+          {
+            "lock_id": "LK-S3B",
+            "commitment_id": "C-S3-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "confirmed_lots": 2,
+            "recalled_lots": 0,
+            "active_lots": 2,
+            "landed_lots": 2,
+            "open_reserved_lots": 0,
+            "released_lots": 0,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0003",
+                "order_id": "O-0003",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V2",
+                "bid_id": "B-S3-V2",
+                "price": "10.00",
+                "lots": 2,
+                "ts": 36300,
+                "clock": "10:05:00"
+              }
+            ],
+            "open_orders": [],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 8,
+        "total_recalled_lots": 2,
+        "total_landed_lots": 6,
+        "total_open_reserved_lots": 0,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "coverage": [
+          {
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_ids": [
+              "L1-A"
+            ],
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "quoted_lots": 6,
+            "locked_lots": 6,
+            "recalled_lots": 2,
+            "filled_lots": 4,
+            "reserved_lots": 0,
+            "available_lots": 0,
+            "recall_clocks": [
+              "09:59:00"
+            ],
+            "lock_ids": [
+              "LK-S3"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V1",
+                "bid_id": "B-S3-V1",
+                "price": "10.00",
+                "lots": 3,
+                "clock": "10:01:00",
+                "lock_id": "LK-S3"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V2",
+                "bid_id": "B-S3-V2",
+                "price": "10.00",
+                "lots": 1,
+                "clock": "10:01:00",
+                "lock_id": "LK-S3"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0001",
+                "target_id": "T-S3",
+                "venue": "V1",
+                "qty": 3,
+                "filled": 3,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "10:01:00",
+                "lock_id": "LK-S3",
+                "tif": "IOC"
+              },
+              {
+                "order_id": "O-0002",
+                "target_id": "T-S3",
+                "venue": "V2",
+                "qty": 1,
+                "filled": 1,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "10:01:00",
+                "lock_id": "LK-S3",
+                "tif": "IOC"
+              }
+            ]
+          },
+          {
+            "commitment_id": "C-S3-B",
+            "lender_id": "L1",
+            "alias_ids": [
+              "L1-B"
+            ],
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "quoted_lots": 2,
+            "locked_lots": 2,
+            "recalled_lots": 0,
+            "filled_lots": 2,
+            "reserved_lots": 0,
+            "available_lots": 0,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-S3B"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0003",
+                "order_id": "O-0003",
+                "target_id": "T-S3",
+                "client_id": "R-S3",
+                "venue": "V2",
+                "bid_id": "B-S3-V2",
+                "price": "10.00",
+                "lots": 2,
+                "clock": "10:05:00",
+                "lock_id": "LK-S3B"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0003",
+                "target_id": "T-S3",
+                "venue": "V2",
+                "qty": 2,
+                "filled": 2,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "10:05:00",
+                "lock_id": "LK-S3B",
+                "tif": "IOC"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "T-S3",
+            "name": "R-S3 / 600003 目标卖6手",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "short_allowed": true,
+            "desired_lots": 6,
+            "limit_cents": 1000,
+            "limit_price": "10.00",
+            "freeze_at": 36000,
+            "freeze_clock": "10:00:00",
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 6,
+            "fill_ids": [
+              "F-0001",
+              "F-0002",
+              "F-0003"
+            ],
+            "intention_remaining_lots": 0,
+            "open_order_lots": 0,
+            "open_order_ids": []
+          }
+        ],
+        "runs": [
+          {
+            "run_id": "S3-RUN1",
+            "target_id": "T-S3",
+            "clock": "10:01:00",
+            "status": "FILLED",
+            "kind": "RUN_TARGET",
+            "filled_lots": 4,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0001",
+              "O-0002"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-S3",
+                "commitment_id": "C-S3-A",
+                "lender_id": "L1",
+                "alias_id": "L1-A",
+                "batch_id": "B-L1-600003",
+                "client_id": "R-S3",
+                "lots": 4
+              }
+            ],
+            "message": "目标尚缺 6 手；按已核锁证据可发 4 手（可用锁 4 手，策略=segmented，TIF=IOC）"
+          },
+          {
+            "run_id": "S3-RERUN-1",
+            "target_id": "T-S3",
+            "clock": "10:05:00",
+            "status": "FILLED",
+            "kind": "RUN_TARGET",
+            "filled_lots": 2,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0003"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-S3B",
+                "commitment_id": "C-S3-B",
+                "lender_id": "L1",
+                "alias_id": "L1-B",
+                "batch_id": "B-L1-600003",
+                "client_id": "R-S3",
+                "lots": 2
+              }
+            ],
+            "message": "目标尚缺 2 手；按已核锁证据可发 2 手（可用锁 2 手，策略=segmented，TIF=IOC）"
+          }
+        ],
+        "orders": [
+          {
+            "order_id": "O-0001",
+            "target_id": "T-S3",
+            "run_id": "S3-RUN1",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 3,
+            "filled": 3,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "10:01:00",
+            "terminal_clock": "10:01:00",
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003",
+            "fill_ids": [
+              "F-0001"
+            ]
+          },
+          {
+            "order_id": "O-0002",
+            "target_id": "T-S3",
+            "run_id": "S3-RUN1",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V2",
+            "limit": "10.00",
+            "qty": 1,
+            "filled": 1,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "10:01:00",
+            "terminal_clock": "10:01:00",
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003",
+            "fill_ids": [
+              "F-0002"
+            ]
+          },
+          {
+            "order_id": "O-0003",
+            "target_id": "T-S3",
+            "run_id": "S3-RERUN-1",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V2",
+            "limit": "10.00",
+            "qty": 2,
+            "filled": 2,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "10:05:00",
+            "terminal_clock": "10:05:00",
+            "lock_id": "LK-S3B",
+            "commitment_id": "C-S3-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-L1-600003",
+            "fill_ids": [
+              "F-0003"
+            ]
+          }
+        ],
+        "fills": [
+          {
+            "fill_id": "F-0001",
+            "order_id": "O-0001",
+            "target_id": "T-S3",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V1",
+            "bid_id": "B-S3-V1",
+            "price": "10.00",
+            "lots": 3,
+            "clock": "10:01:00",
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003"
+          },
+          {
+            "fill_id": "F-0002",
+            "order_id": "O-0002",
+            "target_id": "T-S3",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V2",
+            "bid_id": "B-S3-V2",
+            "price": "10.00",
+            "lots": 1,
+            "clock": "10:01:00",
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003"
+          },
+          {
+            "fill_id": "F-0003",
+            "order_id": "O-0003",
+            "target_id": "T-S3",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "venue": "V2",
+            "bid_id": "B-S3-V2",
+            "price": "10.00",
+            "lots": 2,
+            "clock": "10:05:00",
+            "lock_id": "LK-S3B",
+            "commitment_id": "C-S3-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-L1-600003"
+          }
+        ],
+        "room_snapshot": {
+          "ts": 36600,
+          "clock": "10:10:00",
+          "batches": [
+            {
+              "batch_id": "B-L1-600003",
+              "lender_id": "L1",
+              "symbol": "600003.SH",
+              "aliases": [
+                "L1-A",
+                "L1-B"
+              ],
+              "confirmed_lots": 8,
+              "updates": [
+                {
+                  "ts": 35400,
+                  "clock": "09:50:00",
+                  "alias_id": "L1-A",
+                  "confirm_id": "CF-S3-A",
+                  "lots_added": 6,
+                  "before": 0,
+                  "after": 6
+                },
+                {
+                  "ts": 36240,
+                  "clock": "10:04:00",
+                  "alias_id": "L1-B",
+                  "confirm_id": "CF-S3-B",
+                  "lots_added": 2,
+                  "before": 6,
+                  "after": 8
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-S3-A",
+              "lender_id": "L1",
+              "alias_ids": [
+                "L1-A"
+              ],
+              "batch_id": "B-L1-600003",
+              "symbol": "600003.SH",
+              "client_id": "R-S3",
+              "quoted_lots": 6,
+              "locked_lots": 6,
+              "recalled_lots": 2,
+              "filled_lots": 4,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [
+                {
+                  "ts": 35940,
+                  "clock": "09:59:00"
+                }
+              ],
+              "lock_ids": [
+                "LK-S3"
+              ]
+            },
+            {
+              "commitment_id": "C-S3-B",
+              "lender_id": "L1",
+              "alias_ids": [
+                "L1-B"
+              ],
+              "batch_id": "B-L1-600003",
+              "symbol": "600003.SH",
+              "client_id": "R-S3",
+              "quoted_lots": 2,
+              "locked_lots": 2,
+              "recalled_lots": 0,
+              "filled_lots": 2,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-S3B"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-S3",
+              "commitment_id": "C-S3-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-L1-600003",
+              "symbol": "600003.SH",
+              "client_id": "R-S3",
+              "lots": 6,
+              "locked_at": 35400,
+              "locked_clock": "09:50:00",
+              "valid_until": 54000,
+              "recalled": 2,
+              "active": 4,
+              "filled": 4,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": [
+                {
+                  "ts": 35940,
+                  "clock": "09:59:00",
+                  "lots": 2,
+                  "reason": "扰动：只撤部分锁券（6手撤回2手）"
+                }
+              ]
+            },
+            {
+              "lock_id": "LK-S3B",
+              "commitment_id": "C-S3-B",
+              "lender_id": "L1",
+              "alias_id": "L1-B",
+              "batch_id": "B-L1-600003",
+              "symbol": "600003.SH",
+              "client_id": "R-S3",
+              "lots": 2,
+              "locked_at": 36240,
+              "locked_clock": "10:04:00",
+              "valid_until": 54000,
+              "recalled": 0,
+              "active": 2,
+              "filled": 2,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": []
+            }
+          ]
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S3-T",
+          "ts": 32700,
+          "clock": "09:05:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S3-QA",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S3-QB",
+          "ts": 35220,
+          "clock": "09:47:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S3-CA",
+          "ts": 35400,
+          "clock": "09:50:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S3-B1",
+          "ts": 35760,
+          "clock": "09:56:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 6,
+          "eid": "S3-B2",
+          "ts": 35820,
+          "clock": "09:57:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 7,
+          "eid": "S3-R",
+          "ts": 35940,
+          "clock": "09:59:00",
+          "type": "RECALL",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 8,
+          "eid": "S3-RUN1",
+          "ts": 36060,
+          "clock": "10:01:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0001",
+            "O-0002"
+          ],
+          "new_fills": [
+            "F-0001",
+            "F-0002"
+          ],
+          "new_runs": [
+            "S3-RUN1"
+          ]
+        },
+        {
+          "seq": 9,
+          "eid": "S3-CB",
+          "ts": 36240,
+          "clock": "10:04:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 10,
+          "eid": "S3-RERUN",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0003"
+          ],
+          "new_fills": [
+            "F-0003"
+          ],
+          "new_runs": [
+            "S3-RERUN-1"
+          ]
+        },
+        {
+          "seq": 11,
+          "eid": "S3-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S3-T",
+          "ts": 32700,
+          "clock": "09:05:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-S3",
+            "client_id": "R-S3",
+            "symbol": "600003.SH",
+            "desired_lots": 6,
+            "limit_cents": 1000,
+            "freeze_at": 36000,
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 1,
+            "name": "R-S3 / 600003 目标卖6手"
+          }
+        },
+        {
+          "eid": "S3-QA",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "ref_lots": 6,
+            "valid_until": 54000
+          }
+        },
+        {
+          "eid": "S3-QB",
+          "ts": 35220,
+          "clock": "09:47:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-S3-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "ref_lots": 2,
+            "valid_until": 54000,
+            "note": "同出借方第二别名引用同一共享批次"
+          }
+        },
+        {
+          "eid": "S3-CA",
+          "ts": 35400,
+          "clock": "09:50:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-S3",
+            "commitment_id": "C-S3-A",
+            "confirm_id": "CF-S3-A",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "lots": 6,
+            "valid_until": 54000,
+            "dispatch": false
+          }
+        },
+        {
+          "eid": "S3-B1",
+          "ts": 35760,
+          "clock": "09:56:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S3-V1",
+            "venue": "V1",
+            "symbol": "600003.SH",
+            "price_cents": 1000,
+            "lots": 3
+          }
+        },
+        {
+          "eid": "S3-B2",
+          "ts": 35820,
+          "clock": "09:57:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S3-V2",
+            "venue": "V2",
+            "symbol": "600003.SH",
+            "price_cents": 1000,
+            "lots": 3
+          }
+        },
+        {
+          "eid": "S3-R",
+          "ts": 35940,
+          "clock": "09:59:00",
+          "type": "RECALL",
+          "payload": {
+            "lock_id": "LK-S3",
+            "lots": 2,
+            "reason": "扰动：只撤部分锁券（6手撤回2手）"
+          }
+        },
+        {
+          "eid": "S3-RUN1",
+          "ts": 36060,
+          "clock": "10:01:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-S3",
+            "run_id": "S3-RUN1",
+            "note": "部分撤锁后首次执行：有效锁仅4手"
+          }
+        },
+        {
+          "eid": "S3-CB",
+          "ts": 36240,
+          "clock": "10:04:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-S3B",
+            "commitment_id": "C-S3-B",
+            "confirm_id": "CF-S3-B",
+            "lender_id": "L1",
+            "alias_id": "L1-B",
+            "batch_id": "B-L1-600003",
+            "symbol": "600003.SH",
+            "client_id": "R-S3",
+            "lots": 2,
+            "valid_until": 54000,
+            "dispatch": false,
+            "note": "两份确认之间批次数量更新：6 -> 8"
+          }
+        },
+        {
+          "eid": "S3-RERUN",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-S3",
+            "run_id": "S3-RERUN-1",
+            "note": "对同一已有策略目标复办一次"
+          }
+        },
+        {
+          "eid": "S3-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    },
+    {
+      "scenario_id": "S4-venue-removed-rerun",
+      "title": "S4 只拿掉场所买盘 → 首次部分成交并释放 4 手 → 买盘恢复后复办达标",
+      "description": "目标 6 手、锁 6 手、V1×2 与 V2×4 两处买盘；10:00 仅撤销 V2 买盘；首次 V1 成交 2、余 4 手 IOC 未成交并释放回锁池；10:04 V1 新到 4 手买盘；10:05 复办同一目标，复用已释放的同一锁段成交 4。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 10,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 36600,
+        "end_clock": "10:10:00",
+        "locks": [
+          {
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004",
+            "symbol": "600004.SH",
+            "client_id": "R-S4",
+            "confirmed_lots": 6,
+            "recalled_lots": 0,
+            "active_lots": 6,
+            "landed_lots": 6,
+            "open_reserved_lots": 0,
+            "released_lots": 4,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S4",
+                "client_id": "R-S4",
+                "venue": "V1",
+                "bid_id": "B-S4-V1",
+                "price": "10.00",
+                "lots": 2,
+                "ts": 36060,
+                "clock": "10:01:00"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S4",
+                "client_id": "R-S4",
+                "venue": "V1",
+                "bid_id": "B-S4-V1-NEW",
+                "price": "10.00",
+                "lots": 4,
+                "ts": 36300,
+                "clock": "10:05:00"
+              }
+            ],
+            "open_orders": [],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 6,
+        "total_recalled_lots": 0,
+        "total_landed_lots": 6,
+        "total_open_reserved_lots": 0,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "coverage": [
+          {
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_ids": [
+              "L4-A"
+            ],
+            "batch_id": "B-L4-600004",
+            "symbol": "600004.SH",
+            "client_id": "R-S4",
+            "quoted_lots": 6,
+            "locked_lots": 6,
+            "recalled_lots": 0,
+            "filled_lots": 6,
+            "reserved_lots": 0,
+            "available_lots": 0,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-S4"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0001",
+                "target_id": "T-S4",
+                "client_id": "R-S4",
+                "venue": "V1",
+                "bid_id": "B-S4-V1",
+                "price": "10.00",
+                "lots": 2,
+                "clock": "10:01:00",
+                "lock_id": "LK-S4"
+              },
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0002",
+                "target_id": "T-S4",
+                "client_id": "R-S4",
+                "venue": "V1",
+                "bid_id": "B-S4-V1-NEW",
+                "price": "10.00",
+                "lots": 4,
+                "clock": "10:05:00",
+                "lock_id": "LK-S4"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0001",
+                "target_id": "T-S4",
+                "venue": "V1",
+                "qty": 6,
+                "filled": 2,
+                "remaining": 4,
+                "status": "CANCELLED",
+                "clock": "10:01:00",
+                "lock_id": "LK-S4",
+                "tif": "IOC"
+              },
+              {
+                "order_id": "O-0002",
+                "target_id": "T-S4",
+                "venue": "V1",
+                "qty": 4,
+                "filled": 4,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "10:05:00",
+                "lock_id": "LK-S4",
+                "tif": "IOC"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "T-S4",
+            "name": "R-S4 / 600004 目标卖6手",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "short_allowed": true,
+            "desired_lots": 6,
+            "limit_cents": 1000,
+            "limit_price": "10.00",
+            "freeze_at": 36000,
+            "freeze_clock": "10:00:00",
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 6,
+            "fill_ids": [
+              "F-0001",
+              "F-0002"
+            ],
+            "intention_remaining_lots": 0,
+            "open_order_lots": 0,
+            "open_order_ids": []
+          }
+        ],
+        "runs": [
+          {
+            "run_id": "S4-RUN1",
+            "target_id": "T-S4",
+            "clock": "10:01:00",
+            "status": "PARTIAL_FILL",
+            "kind": "RUN_TARGET",
+            "filled_lots": 2,
+            "released_lots": 4,
+            "order_ids": [
+              "O-0001"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-S4",
+                "commitment_id": "C-S4",
+                "lender_id": "L4",
+                "alias_id": "L4-A",
+                "batch_id": "B-L4-600004",
+                "client_id": "R-S4",
+                "lots": 6
+              }
+            ],
+            "message": "目标尚缺 6 手；按已核锁证据可发 6 手（可用锁 6 手，策略=segmented，TIF=IOC）"
+          },
+          {
+            "run_id": "S4-RERUN-1",
+            "target_id": "T-S4",
+            "clock": "10:05:00",
+            "status": "FILLED",
+            "kind": "RUN_TARGET",
+            "filled_lots": 4,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0002"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-S4",
+                "commitment_id": "C-S4",
+                "lender_id": "L4",
+                "alias_id": "L4-A",
+                "batch_id": "B-L4-600004",
+                "client_id": "R-S4",
+                "lots": 4
+              }
+            ],
+            "message": "目标尚缺 4 手；按已核锁证据可发 4 手（可用锁 4 手，策略=segmented，TIF=IOC）"
+          }
+        ],
+        "orders": [
+          {
+            "order_id": "O-0001",
+            "target_id": "T-S4",
+            "run_id": "S4-RUN1",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 6,
+            "filled": 2,
+            "remaining": 4,
+            "status": "CANCELLED",
+            "tif": "IOC",
+            "clock": "10:01:00",
+            "terminal_clock": "10:01:00",
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004",
+            "fill_ids": [
+              "F-0001"
+            ]
+          },
+          {
+            "order_id": "O-0002",
+            "target_id": "T-S4",
+            "run_id": "S4-RERUN-1",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 4,
+            "filled": 4,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "10:05:00",
+            "terminal_clock": "10:05:00",
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004",
+            "fill_ids": [
+              "F-0002"
+            ]
+          }
+        ],
+        "fills": [
+          {
+            "fill_id": "F-0001",
+            "order_id": "O-0001",
+            "target_id": "T-S4",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "venue": "V1",
+            "bid_id": "B-S4-V1",
+            "price": "10.00",
+            "lots": 2,
+            "clock": "10:01:00",
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004"
+          },
+          {
+            "fill_id": "F-0002",
+            "order_id": "O-0002",
+            "target_id": "T-S4",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "venue": "V1",
+            "bid_id": "B-S4-V1-NEW",
+            "price": "10.00",
+            "lots": 4,
+            "clock": "10:05:00",
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004"
+          }
+        ],
+        "room_snapshot": {
+          "ts": 36600,
+          "clock": "10:10:00",
+          "batches": [
+            {
+              "batch_id": "B-L4-600004",
+              "lender_id": "L4",
+              "symbol": "600004.SH",
+              "aliases": [
+                "L4-A"
+              ],
+              "confirmed_lots": 6,
+              "updates": [
+                {
+                  "ts": 35400,
+                  "clock": "09:50:00",
+                  "alias_id": "L4-A",
+                  "confirm_id": "CF-S4",
+                  "lots_added": 6,
+                  "before": 0,
+                  "after": 6
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-S4",
+              "lender_id": "L4",
+              "alias_ids": [
+                "L4-A"
+              ],
+              "batch_id": "B-L4-600004",
+              "symbol": "600004.SH",
+              "client_id": "R-S4",
+              "quoted_lots": 6,
+              "locked_lots": 6,
+              "recalled_lots": 0,
+              "filled_lots": 6,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-S4"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-S4",
+              "commitment_id": "C-S4",
+              "lender_id": "L4",
+              "alias_id": "L4-A",
+              "batch_id": "B-L4-600004",
+              "symbol": "600004.SH",
+              "client_id": "R-S4",
+              "lots": 6,
+              "locked_at": 35400,
+              "locked_clock": "09:50:00",
+              "valid_until": 54000,
+              "recalled": 0,
+              "active": 6,
+              "filled": 6,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": []
+            }
+          ]
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S4-T",
+          "ts": 32700,
+          "clock": "09:05:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S4-Q",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S4-C",
+          "ts": 35400,
+          "clock": "09:50:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S4-B1",
+          "ts": 35760,
+          "clock": "09:56:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S4-B2",
+          "ts": 35820,
+          "clock": "09:57:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 6,
+          "eid": "S4-CANCEL-V2",
+          "ts": 36000,
+          "clock": "10:00:00",
+          "type": "BID_CANCEL",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 7,
+          "eid": "S4-RUN1",
+          "ts": 36060,
+          "clock": "10:01:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0001"
+          ],
+          "new_fills": [
+            "F-0001"
+          ],
+          "new_runs": [
+            "S4-RUN1"
+          ]
+        },
+        {
+          "seq": 8,
+          "eid": "S4-B1NEW",
+          "ts": 36240,
+          "clock": "10:04:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 9,
+          "eid": "S4-RERUN",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0002"
+          ],
+          "new_fills": [
+            "F-0002"
+          ],
+          "new_runs": [
+            "S4-RERUN-1"
+          ]
+        },
+        {
+          "seq": 10,
+          "eid": "S4-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S4-T",
+          "ts": 32700,
+          "clock": "09:05:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-S4",
+            "client_id": "R-S4",
+            "symbol": "600004.SH",
+            "desired_lots": 6,
+            "limit_cents": 1000,
+            "freeze_at": 36000,
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 1,
+            "name": "R-S4 / 600004 目标卖6手"
+          }
+        },
+        {
+          "eid": "S4-Q",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004",
+            "symbol": "600004.SH",
+            "client_id": "R-S4",
+            "ref_lots": 6,
+            "valid_until": 54000
+          }
+        },
+        {
+          "eid": "S4-C",
+          "ts": 35400,
+          "clock": "09:50:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-S4",
+            "commitment_id": "C-S4",
+            "confirm_id": "CF-S4",
+            "lender_id": "L4",
+            "alias_id": "L4-A",
+            "batch_id": "B-L4-600004",
+            "symbol": "600004.SH",
+            "client_id": "R-S4",
+            "lots": 6,
+            "valid_until": 54000,
+            "dispatch": false
+          }
+        },
+        {
+          "eid": "S4-B1",
+          "ts": 35760,
+          "clock": "09:56:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S4-V1",
+            "venue": "V1",
+            "symbol": "600004.SH",
+            "price_cents": 1000,
+            "lots": 2
+          }
+        },
+        {
+          "eid": "S4-B2",
+          "ts": 35820,
+          "clock": "09:57:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S4-V2",
+            "venue": "V2",
+            "symbol": "600004.SH",
+            "price_cents": 1000,
+            "lots": 4
+          }
+        },
+        {
+          "eid": "S4-CANCEL-V2",
+          "ts": 36000,
+          "clock": "10:00:00",
+          "type": "BID_CANCEL",
+          "payload": {
+            "bid_id": "B-S4-V2",
+            "note": "扰动：只拿掉 V2 场所的买盘（4手）"
+          }
+        },
+        {
+          "eid": "S4-RUN1",
+          "ts": 36060,
+          "clock": "10:01:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-S4",
+            "run_id": "S4-RUN1",
+            "note": "V2 买盘已拿掉：V1 仅承接2手，余4手 IOC 未成交并释放锁"
+          }
+        },
+        {
+          "eid": "S4-B1NEW",
+          "ts": 36240,
+          "clock": "10:04:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-S4-V1-NEW",
+            "venue": "V1",
+            "symbol": "600004.SH",
+            "price_cents": 1000,
+            "lots": 4,
+            "note": "市场在 V1 补来4手买盘（市场事件，非台内扰动）"
+          }
+        },
+        {
+          "eid": "S4-RERUN",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-S4",
+            "run_id": "S4-RERUN-1",
+            "note": "复办同一目标：复用已释放回池的4手锁段成交"
+          }
+        },
+        {
+          "eid": "S4-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    },
+    {
+      "scenario_id": "S5-contention-window",
+      "title": "S5 时窗竞争：两组同价各至少 1 手、仅 3 手锁、早买盘快撤、L2 最后锁",
+      "description": "采用「按每次已确认锁量分段发单」：09:31 价优买盘 10.05×3 先到、09:32:30 撤；L1 参考 3 手后 09:33 仅正式锁 1 手，G1 首段 IOC 因无买盘未成交并释放；09:42 V2 到 10.00×2，09:45 扫描中 G1 复用松开的 1 手成交；L2 直到 10:05 才正式锁 2 手，10:06 G2 分段发 DAY 单，V2 成 1、V1 余 1 未回；终点留存真实成交 2 手、G2 尚未成交的短仓意向 1 手、发出未回委托 1 手。",
+      "audit": {
+        "violations": [],
+        "step_audit_count": 13,
+        "replay_deterministic": true,
+        "all_no_double_support": true
+      },
+      "source_report": {
+        "end_ts": 36600,
+        "end_clock": "10:10:00",
+        "locks": [
+          {
+            "lock_id": "LK-D1",
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "confirmed_lots": 1,
+            "recalled_lots": 0,
+            "active_lots": 1,
+            "landed_lots": 1,
+            "open_reserved_lots": 0,
+            "released_lots": 1,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0002",
+                "target_id": "T-D1",
+                "client_id": "RD-G1",
+                "venue": "V2",
+                "bid_id": "B-V2",
+                "price": "10.00",
+                "lots": 1,
+                "ts": 35100,
+                "clock": "09:45:00"
+              }
+            ],
+            "open_orders": [],
+            "no_double_support": true
+          },
+          {
+            "lock_id": "LK-D2",
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "confirmed_lots": 2,
+            "recalled_lots": 0,
+            "active_lots": 2,
+            "landed_lots": 1,
+            "open_reserved_lots": 1,
+            "released_lots": 0,
+            "uncovered_available_lots": 0,
+            "fills": [
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0003",
+                "target_id": "T-D2",
+                "client_id": "RD-G2",
+                "venue": "V2",
+                "bid_id": "B-V2",
+                "price": "10.00",
+                "lots": 1,
+                "ts": 36360,
+                "clock": "10:06:00"
+              }
+            ],
+            "open_orders": [
+              {
+                "order_id": "O-0004",
+                "target_id": "T-D2",
+                "client_id": "RD-G2",
+                "venue": "V1",
+                "limit": "10.00",
+                "qty": 1,
+                "filled": 0,
+                "remaining": 1,
+                "status": "NEW",
+                "created_clock": "10:06:00"
+              }
+            ],
+            "no_double_support": true
+          }
+        ],
+        "total_confirmed_lots": 3,
+        "total_recalled_lots": 0,
+        "total_landed_lots": 2,
+        "total_open_reserved_lots": 1,
+        "all_no_double_support": true
+      },
+      "inspect": {
+        "coverage": [
+          {
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_ids": [
+              "L1-A"
+            ],
+            "batch_id": "B-D-L1-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "quoted_lots": 3,
+            "locked_lots": 1,
+            "recalled_lots": 0,
+            "filled_lots": 1,
+            "reserved_lots": 0,
+            "available_lots": 0,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-D1"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0001",
+                "order_id": "O-0002",
+                "target_id": "T-D1",
+                "client_id": "RD-G1",
+                "venue": "V2",
+                "bid_id": "B-V2",
+                "price": "10.00",
+                "lots": 1,
+                "clock": "09:45:00",
+                "lock_id": "LK-D1"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0001",
+                "target_id": "T-D1",
+                "venue": "V1",
+                "qty": 1,
+                "filled": 0,
+                "remaining": 1,
+                "status": "CANCELLED",
+                "clock": "09:33:30",
+                "lock_id": "LK-D1",
+                "tif": "IOC"
+              },
+              {
+                "order_id": "O-0002",
+                "target_id": "T-D1",
+                "venue": "V2",
+                "qty": 1,
+                "filled": 1,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "09:45:00",
+                "lock_id": "LK-D1",
+                "tif": "IOC"
+              }
+            ]
+          },
+          {
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_ids": [
+              "L2-B"
+            ],
+            "batch_id": "B-D-L2-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "quoted_lots": 2,
+            "locked_lots": 2,
+            "recalled_lots": 0,
+            "filled_lots": 1,
+            "reserved_lots": 1,
+            "available_lots": 0,
+            "recall_clocks": [],
+            "lock_ids": [
+              "LK-D2"
+            ],
+            "covered_fills": [
+              {
+                "fill_id": "F-0002",
+                "order_id": "O-0003",
+                "target_id": "T-D2",
+                "client_id": "RD-G2",
+                "venue": "V2",
+                "bid_id": "B-V2",
+                "price": "10.00",
+                "lots": 1,
+                "clock": "10:06:00",
+                "lock_id": "LK-D2"
+              }
+            ],
+            "orders": [
+              {
+                "order_id": "O-0003",
+                "target_id": "T-D2",
+                "venue": "V2",
+                "qty": 1,
+                "filled": 1,
+                "remaining": 0,
+                "status": "FILLED",
+                "clock": "10:06:00",
+                "lock_id": "LK-D2",
+                "tif": "DAY"
+              },
+              {
+                "order_id": "O-0004",
+                "target_id": "T-D2",
+                "venue": "V1",
+                "qty": 1,
+                "filled": 0,
+                "remaining": 1,
+                "status": "NEW",
+                "clock": "10:06:00",
+                "lock_id": "LK-D2",
+                "tif": "DAY"
+              }
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target_id": "T-D1",
+            "name": "第一组 G1：同价 10.00 至少卖 1 手（目标1手，IOC）",
+            "client_id": "RD-G1",
+            "symbol": "600010.SH",
+            "short_allowed": true,
+            "desired_lots": 1,
+            "limit_cents": 1000,
+            "limit_price": "10.00",
+            "freeze_at": 34200,
+            "freeze_clock": "09:30:00",
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 1,
+            "fill_ids": [
+              "F-0001"
+            ],
+            "intention_remaining_lots": 0,
+            "open_order_lots": 0,
+            "open_order_ids": []
+          },
+          {
+            "target_id": "T-D2",
+            "name": "第二组 G2：同价 10.00 至少卖 1 手（目标2手，余量挂 DAY）",
+            "client_id": "RD-G2",
+            "symbol": "600010.SH",
+            "short_allowed": true,
+            "desired_lots": 2,
+            "limit_cents": 1000,
+            "limit_price": "10.00",
+            "freeze_at": 34200,
+            "freeze_clock": "09:30:00",
+            "tif": "DAY",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "filled_lots": 1,
+            "fill_ids": [
+              "F-0002"
+            ],
+            "intention_remaining_lots": 1,
+            "open_order_lots": 1,
+            "open_order_ids": [
+              "O-0004"
+            ]
+          }
+        ],
+        "runs": [
+          {
+            "run_id": "D-STEP1-G1",
+            "target_id": "T-D1",
+            "clock": "09:33:30",
+            "status": "NO_FILL",
+            "kind": "RUN_TARGET",
+            "filled_lots": 0,
+            "released_lots": 1,
+            "order_ids": [
+              "O-0001"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-D1",
+                "commitment_id": "C-D1",
+                "lender_id": "L1",
+                "alias_id": "L1-A",
+                "batch_id": "B-D-L1-600010",
+                "client_id": "POOL",
+                "lots": 1
+              }
+            ],
+            "message": "目标尚缺 1 手；按已核锁证据可发 1 手（可用锁 1 手，策略=segmented，TIF=IOC）"
+          },
+          {
+            "run_id": "D-SCAN-0945:T-D1",
+            "target_id": "T-D1",
+            "clock": "09:45:00",
+            "status": "FILLED",
+            "kind": "RUN_WAITING",
+            "filled_lots": 1,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0002"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-D1",
+                "commitment_id": "C-D1",
+                "lender_id": "L1",
+                "alias_id": "L1-A",
+                "batch_id": "B-D-L1-600010",
+                "client_id": "POOL",
+                "lots": 1
+              }
+            ],
+            "message": "目标尚缺 1 手；按已核锁证据可发 1 手（可用锁 1 手，策略=segmented，TIF=IOC）"
+          },
+          {
+            "run_id": "D-SCAN-0945:T-D2",
+            "target_id": "T-D2",
+            "clock": "09:45:00",
+            "status": "NO_LOCK",
+            "kind": "RUN_WAITING",
+            "filled_lots": 0,
+            "released_lots": 0,
+            "order_ids": [],
+            "fill_ids": [],
+            "allocated": [],
+            "message": "目标尚缺 2 手，但已核可调用锁量为 0（报价参考量不计入），不发纸面卖单"
+          },
+          {
+            "run_id": "D-STEP3-G2",
+            "target_id": "T-D2",
+            "clock": "10:06:00",
+            "status": "PARTIAL_FILL",
+            "kind": "RUN_TARGET",
+            "filled_lots": 1,
+            "released_lots": 0,
+            "order_ids": [
+              "O-0003",
+              "O-0004"
+            ],
+            "fill_ids": [],
+            "allocated": [
+              {
+                "lock_id": "LK-D2",
+                "commitment_id": "C-D2",
+                "lender_id": "L2",
+                "alias_id": "L2-B",
+                "batch_id": "B-D-L2-600010",
+                "client_id": "POOL",
+                "lots": 2
+              }
+            ],
+            "message": "目标尚缺 2 手；按已核锁证据可发 2 手（可用锁 2 手，策略=segmented，TIF=DAY）"
+          }
+        ],
+        "orders": [
+          {
+            "order_id": "O-0001",
+            "target_id": "T-D1",
+            "run_id": "D-STEP1-G1",
+            "client_id": "RD-G1",
+            "symbol": "600010.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 1,
+            "filled": 0,
+            "remaining": 1,
+            "status": "CANCELLED",
+            "tif": "IOC",
+            "clock": "09:33:30",
+            "terminal_clock": "09:33:30",
+            "lock_id": "LK-D1",
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010",
+            "fill_ids": []
+          },
+          {
+            "order_id": "O-0002",
+            "target_id": "T-D1",
+            "run_id": "D-SCAN-0945:T-D1",
+            "client_id": "RD-G1",
+            "symbol": "600010.SH",
+            "venue": "V2",
+            "limit": "10.00",
+            "qty": 1,
+            "filled": 1,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "IOC",
+            "clock": "09:45:00",
+            "terminal_clock": "09:45:00",
+            "lock_id": "LK-D1",
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010",
+            "fill_ids": [
+              "F-0001"
+            ]
+          },
+          {
+            "order_id": "O-0003",
+            "target_id": "T-D2",
+            "run_id": "D-STEP3-G2",
+            "client_id": "RD-G2",
+            "symbol": "600010.SH",
+            "venue": "V2",
+            "limit": "10.00",
+            "qty": 1,
+            "filled": 1,
+            "remaining": 0,
+            "status": "FILLED",
+            "tif": "DAY",
+            "clock": "10:06:00",
+            "terminal_clock": "10:06:00",
+            "lock_id": "LK-D2",
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010",
+            "fill_ids": [
+              "F-0002"
+            ]
+          },
+          {
+            "order_id": "O-0004",
+            "target_id": "T-D2",
+            "run_id": "D-STEP3-G2",
+            "client_id": "RD-G2",
+            "symbol": "600010.SH",
+            "venue": "V1",
+            "limit": "10.00",
+            "qty": 1,
+            "filled": 0,
+            "remaining": 1,
+            "status": "NEW",
+            "tif": "DAY",
+            "clock": "10:06:00",
+            "terminal_clock": null,
+            "lock_id": "LK-D2",
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010",
+            "fill_ids": []
+          }
+        ],
+        "fills": [
+          {
+            "fill_id": "F-0001",
+            "order_id": "O-0002",
+            "target_id": "T-D1",
+            "client_id": "RD-G1",
+            "symbol": "600010.SH",
+            "venue": "V2",
+            "bid_id": "B-V2",
+            "price": "10.00",
+            "lots": 1,
+            "clock": "09:45:00",
+            "lock_id": "LK-D1",
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010"
+          },
+          {
+            "fill_id": "F-0002",
+            "order_id": "O-0003",
+            "target_id": "T-D2",
+            "client_id": "RD-G2",
+            "symbol": "600010.SH",
+            "venue": "V2",
+            "bid_id": "B-V2",
+            "price": "10.00",
+            "lots": 1,
+            "clock": "10:06:00",
+            "lock_id": "LK-D2",
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010"
+          }
+        ],
+        "room_snapshot": {
+          "ts": 36600,
+          "clock": "10:10:00",
+          "batches": [
+            {
+              "batch_id": "B-D-L1-600010",
+              "lender_id": "L1",
+              "symbol": "600010.SH",
+              "aliases": [
+                "L1-A"
+              ],
+              "confirmed_lots": 1,
+              "updates": [
+                {
+                  "ts": 34380,
+                  "clock": "09:33:00",
+                  "alias_id": "L1-A",
+                  "confirm_id": "CF-D1",
+                  "lots_added": 1,
+                  "before": 0,
+                  "after": 1
+                }
+              ]
+            },
+            {
+              "batch_id": "B-D-L2-600010",
+              "lender_id": "L2",
+              "symbol": "600010.SH",
+              "aliases": [
+                "L2-B"
+              ],
+              "confirmed_lots": 2,
+              "updates": [
+                {
+                  "ts": 36300,
+                  "clock": "10:05:00",
+                  "alias_id": "L2-B",
+                  "confirm_id": "CF-D2",
+                  "lots_added": 2,
+                  "before": 0,
+                  "after": 2
+                }
+              ]
+            }
+          ],
+          "commitments": [
+            {
+              "commitment_id": "C-D1",
+              "lender_id": "L1",
+              "alias_ids": [
+                "L1-A"
+              ],
+              "batch_id": "B-D-L1-600010",
+              "symbol": "600010.SH",
+              "client_id": "POOL",
+              "quoted_lots": 3,
+              "locked_lots": 1,
+              "recalled_lots": 0,
+              "filled_lots": 1,
+              "reserved_lots": 0,
+              "available_lots": 0,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-D1"
+              ]
+            },
+            {
+              "commitment_id": "C-D2",
+              "lender_id": "L2",
+              "alias_ids": [
+                "L2-B"
+              ],
+              "batch_id": "B-D-L2-600010",
+              "symbol": "600010.SH",
+              "client_id": "POOL",
+              "quoted_lots": 2,
+              "locked_lots": 2,
+              "recalled_lots": 0,
+              "filled_lots": 1,
+              "reserved_lots": 1,
+              "available_lots": 0,
+              "recall_times": [],
+              "lock_ids": [
+                "LK-D2"
+              ]
+            }
+          ],
+          "locks": [
+            {
+              "lock_id": "LK-D1",
+              "commitment_id": "C-D1",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-D-L1-600010",
+              "symbol": "600010.SH",
+              "client_id": "POOL",
+              "lots": 1,
+              "locked_at": 34380,
+              "locked_clock": "09:33:00",
+              "valid_until": 36600,
+              "recalled": 0,
+              "active": 1,
+              "filled": 1,
+              "reserved": 0,
+              "available_uncalled": 0,
+              "recalls": []
+            },
+            {
+              "lock_id": "LK-D2",
+              "commitment_id": "C-D2",
+              "lender_id": "L2",
+              "alias_id": "L2-B",
+              "batch_id": "B-D-L2-600010",
+              "symbol": "600010.SH",
+              "client_id": "POOL",
+              "lots": 2,
+              "locked_at": 36300,
+              "locked_clock": "10:05:00",
+              "valid_until": 36600,
+              "recalled": 0,
+              "active": 2,
+              "filled": 1,
+              "reserved": 1,
+              "available_uncalled": 0,
+              "recalls": []
+            }
+          ]
+        },
+        "strategy_choice": {
+          "chosen": "segmented-on-confirm",
+          "rationale": "锁券分批到达（L1 09:33 仅 1 手、L2 10:05 才锁 2 手），按每次已确认锁量分段发单，可让先到的锁立即接受卖出、并把早买盘撤单后松开的券源及时转给等待组；另支持 exclusive（独占足额后再接受卖出）策略。",
+          "required_outcomes": {
+            "both_groups_at_least_one_lot": true,
+            "total_confirmed_lock_lots": 3,
+            "real_fills_lots": 2,
+            "unfilled_short_intention_lots": 1,
+            "outstanding_order_lots": 1,
+            "no_double_support": true
+          },
+          "released_coupon_who_uses_it": "LK-D1 的 1 手在 09:33 因早买盘已撤、IOC 零成交而释放；09:45 扫描中由优先级更高的 G1（RD-G1）复办并在 V2 成交。",
+          "alternative_exclusive_replay": {
+            "violations": [],
+            "landed_lots": 2,
+            "open_reserved_lots": 1,
+            "targets": [
+              {
+                "target_id": "T-D1",
+                "name": "第一组 G1：同价 10.00 至少卖 1 手（目标1手，IOC）",
+                "client_id": "RD-G1",
+                "symbol": "600010.SH",
+                "short_allowed": true,
+                "desired_lots": 1,
+                "limit_cents": 1000,
+                "limit_price": "10.00",
+                "freeze_at": 34200,
+                "freeze_clock": "09:30:00",
+                "tif": "IOC",
+                "venues": [
+                  "V1",
+                  "V2"
+                ],
+                "filled_lots": 1,
+                "fill_ids": [
+                  "F-0001"
+                ],
+                "intention_remaining_lots": 0,
+                "open_order_lots": 0,
+                "open_order_ids": []
+              },
+              {
+                "target_id": "T-D2",
+                "name": "第二组 G2：同价 10.00 至少卖 1 手（目标2手，余量挂 DAY）",
+                "client_id": "RD-G2",
+                "symbol": "600010.SH",
+                "short_allowed": true,
+                "desired_lots": 2,
+                "limit_cents": 1000,
+                "limit_price": "10.00",
+                "freeze_at": 34200,
+                "freeze_clock": "09:30:00",
+                "tif": "DAY",
+                "venues": [
+                  "V1",
+                  "V2"
+                ],
+                "filled_lots": 1,
+                "fill_ids": [
+                  "F-0002"
+                ],
+                "intention_remaining_lots": 1,
+                "open_order_lots": 1,
+                "open_order_ids": [
+                  "O-0004"
+                ]
+              }
+            ],
+            "audit_clean": true
+          }
+        }
+      },
+      "step_audits": [
+        {
+          "seq": 1,
+          "eid": "S5-TG1",
+          "ts": 33900,
+          "clock": "09:25:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 2,
+          "eid": "S5-TG2",
+          "ts": 33960,
+          "clock": "09:26:00",
+          "type": "REGISTER_TARGET",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 3,
+          "eid": "S5-BEARLY",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 4,
+          "eid": "S5-Q1",
+          "ts": 34320,
+          "clock": "09:32:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 5,
+          "eid": "S5-CANCEL-EARLY",
+          "ts": 34350,
+          "clock": "09:32:30",
+          "type": "BID_CANCEL",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 6,
+          "eid": "S5-C1",
+          "ts": 34380,
+          "clock": "09:33:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 7,
+          "eid": "S5-R1",
+          "ts": 34410,
+          "clock": "09:33:30",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0001"
+          ],
+          "new_fills": [],
+          "new_runs": [
+            "D-STEP1-G1"
+          ]
+        },
+        {
+          "seq": 8,
+          "eid": "S5-Q2",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 9,
+          "eid": "S5-BV2",
+          "ts": 34920,
+          "clock": "09:42:00",
+          "type": "BID_ADD",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 10,
+          "eid": "S5-SCAN",
+          "ts": 35100,
+          "clock": "09:45:00",
+          "type": "RUN_WAITING",
+          "problems": [],
+          "new_orders": [
+            "O-0002"
+          ],
+          "new_fills": [
+            "F-0001"
+          ],
+          "new_runs": [
+            "D-SCAN-0945:T-D1",
+            "D-SCAN-0945:T-D2"
+          ]
+        },
+        {
+          "seq": 11,
+          "eid": "S5-C2",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "CONFIRM",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        },
+        {
+          "seq": 12,
+          "eid": "S5-R2",
+          "ts": 36360,
+          "clock": "10:06:00",
+          "type": "RUN_TARGET",
+          "problems": [],
+          "new_orders": [
+            "O-0003",
+            "O-0004"
+          ],
+          "new_fills": [
+            "F-0002"
+          ],
+          "new_runs": [
+            "D-STEP3-G2"
+          ]
+        },
+        {
+          "seq": 13,
+          "eid": "S5-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "problems": [],
+          "new_orders": [],
+          "new_fills": [],
+          "new_runs": []
+        }
+      ],
+      "events": [
+        {
+          "eid": "S5-TG1",
+          "ts": 33900,
+          "clock": "09:25:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-D1",
+            "client_id": "RD-G1",
+            "symbol": "600010.SH",
+            "desired_lots": 1,
+            "limit_cents": 1000,
+            "freeze_at": 34200,
+            "tif": "IOC",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 1,
+            "name": "第一组 G1：同价 10.00 至少卖 1 手（目标1手，IOC）"
+          }
+        },
+        {
+          "eid": "S5-TG2",
+          "ts": 33960,
+          "clock": "09:26:00",
+          "type": "REGISTER_TARGET",
+          "payload": {
+            "target_id": "T-D2",
+            "client_id": "RD-G2",
+            "symbol": "600010.SH",
+            "desired_lots": 2,
+            "limit_cents": 1000,
+            "freeze_at": 34200,
+            "tif": "DAY",
+            "venues": [
+              "V1",
+              "V2"
+            ],
+            "priority": 2,
+            "name": "第二组 G2：同价 10.00 至少卖 1 手（目标2手，余量挂 DAY）"
+          }
+        },
+        {
+          "eid": "S5-BEARLY",
+          "ts": 34260,
+          "clock": "09:31:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-EARLY",
+            "venue": "V1",
+            "symbol": "600010.SH",
+            "price_cents": 1005,
+            "lots": 3,
+            "cancel_at": 34350,
+            "note": "容易成交的价优买盘先到（10.05×3），却很快撤"
+          }
+        },
+        {
+          "eid": "S5-Q1",
+          "ts": 34320,
+          "clock": "09:32:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "ref_lots": 3,
+            "valid_until": 36600,
+            "note": "出借人 L1 先报参考3手（未兑现，不可靠）"
+          }
+        },
+        {
+          "eid": "S5-CANCEL-EARLY",
+          "ts": 34350,
+          "clock": "09:32:30",
+          "type": "BID_CANCEL",
+          "payload": {
+            "bid_id": "B-EARLY",
+            "note": "早买盘在锁券确认前撤掉"
+          }
+        },
+        {
+          "eid": "S5-C1",
+          "ts": 34380,
+          "clock": "09:33:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-D1",
+            "commitment_id": "C-D1",
+            "confirm_id": "CF-D1",
+            "lender_id": "L1",
+            "alias_id": "L1-A",
+            "batch_id": "B-D-L1-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "lots": 1,
+            "valid_until": 36600,
+            "dispatch": false,
+            "note": "L1 第一批正式锁券仅1手（全窗口共3手可锁）"
+          }
+        },
+        {
+          "eid": "S5-R1",
+          "ts": 34410,
+          "clock": "09:33:30",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-D1",
+            "run_id": "D-STEP1-G1",
+            "note": "分段发单第1段：G1 用 LK-D1 的1手发 IOC；早买盘已撤、两场无合格买盘"
+          }
+        },
+        {
+          "eid": "S5-Q2",
+          "ts": 34800,
+          "clock": "09:40:00",
+          "type": "QUOTE",
+          "payload": {
+            "commitment_id": "C-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "ref_lots": 2,
+            "valid_until": 36600,
+            "note": "第二家出借人 L2 此时仍只有参考报价"
+          }
+        },
+        {
+          "eid": "S5-BV2",
+          "ts": 34920,
+          "clock": "09:42:00",
+          "type": "BID_ADD",
+          "payload": {
+            "bid_id": "B-V2",
+            "venue": "V2",
+            "symbol": "600010.SH",
+            "price_cents": 1000,
+            "lots": 2,
+            "note": "V2 持久买盘 10.00×2 到达"
+          }
+        },
+        {
+          "eid": "S5-SCAN",
+          "ts": 35100,
+          "clock": "09:45:00",
+          "type": "RUN_WAITING",
+          "payload": {
+            "label": "D-SCAN-0945",
+            "note": "整段扫描：G1 复办，使用 09:33 释放回池的 LK-D1 那1手在 V2 成交"
+          }
+        },
+        {
+          "eid": "S5-C2",
+          "ts": 36300,
+          "clock": "10:05:00",
+          "type": "CONFIRM",
+          "payload": {
+            "lock_id": "LK-D2",
+            "commitment_id": "C-D2",
+            "confirm_id": "CF-D2",
+            "lender_id": "L2",
+            "alias_id": "L2-B",
+            "batch_id": "B-D-L2-600010",
+            "symbol": "600010.SH",
+            "client_id": "POOL",
+            "lots": 2,
+            "valid_until": 36600,
+            "dispatch": false,
+            "note": "第二家出借人最后才转为正式锁券（2手）"
+          }
+        },
+        {
+          "eid": "S5-R2",
+          "ts": 36360,
+          "clock": "10:06:00",
+          "type": "RUN_TARGET",
+          "payload": {
+            "target_id": "T-D2",
+            "run_id": "D-STEP3-G2",
+            "note": "分段发单第2段：G2 按 LK-D2 已确认2手发 DAY 单；V2 先成1手，余1手挂 V1 未回"
+          }
+        },
+        {
+          "eid": "S5-END",
+          "ts": 36600,
+          "clock": "10:10:00",
+          "type": "CLOSE",
+          "payload": {}
+        }
+      ]
+    }
+  ]
+}
