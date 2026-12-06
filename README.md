@@ -1,20 +1,31 @@
 # 借券核定间 × 模拟卖单台（仅假行情 · 本地整段回放）
 
 一个零第三方依赖的 Python 3.11 标准库工程，把题目中的两套柜台做成**事件脚本驱动、可整段本地回放、逐事件审计券源不变量**的模拟系统。所有行情、报价、锁券、撤单都是脚本事件，不接任何真实市场。
+S6 再叠加第三套柜台——**交易厅服务时钟**（`service_hall.py`），回答「临时缩短营业后，未还原的挂单计入哪一期服务时长」。
 
 > 数量单位：**手**（整数，1 手 = 100 股）；价格内部用**分**整数（`1000 = 10.00 元/股`）；时间用当天秒数（`09:33:30`）。
 
 ## 一键运行
 
 ```bash
-python3 run_demo.py                 # 跑全部 6 个剧情，打印中文摘要
+python3 run_demo.py                 # 跑全部 6 个剧情 + 3 个服务厅脚本，打印中文摘要
                                     # 并写出 output/report.md 与 output/report.json
 python3 run_demo.py --no-write      # 只打印不写文件
-python3 -m unittest discover -s tests -v   # 21 个断言（剧情结果 + 不变量 + 护栏）
+python3 -m unittest discover -s tests -v   # 41 个断言（剧情结果 + 不变量 + 护栏 + 服务厅）
+python3 baseline_checks/rest.py     # 看一次「确实已挂、买方晚来」的 DAY 委托：先挂后成
 python3 -m compileall -q lending_desk run_demo.py tests
 ```
 
 退出码非 0 当且仅当任一剧情出现审计违规或两遍回放不一致。
+
+## Git 工作树布局
+
+```
+/workspace                     feature/service-hall-hours 分支：本次服务厅开发（HEAD eee511b）
+/workspace/.worktrees/baseline baseline-pilot 分支：起始提交 c85cec3 的独立工作树（原始 21 测试）
+```
+
+起始提交留在单独 worktree，可随时回读「动手前」的同一份代码；两分支互不污染。
 
 ## 模块地图
 
@@ -26,8 +37,11 @@ python3 -m compileall -q lending_desk run_demo.py tests
 | `lending_desk/desk.py` | **模拟卖单台** `ExecutionDesk`：研究组合目标（目标敞口、允许卖空标记、冻结时刻、TIF、场所优先级）、整手限价发单、按场所深度路由拆单、IOC 未成交释放 / DAY 挂单等买盘、同一目标复办、`segmented` 与 `exclusive` 两种分配策略 |
 | `lending_desk/engine.py` | 回放引擎 `Simulation`：事件排序应用、逐步审计 `Auditor`、从订单/成交原始记录独立重算券源覆盖、两遍状态摘要比对、`run_scenario` |
 | `lending_desk/scenarios.py` | 6 个剧情的确定性事件脚本与核查视图（含参考量双花护栏、S5 备选独占策略对照回放） |
-| `lending_desk/report.py` | 中文 Markdown 报告 + JSON 落盘 |
-| `tests/test_lending_desk.py` | 21 个 unittest |
+| `lending_desk/service_hall.py` | **交易厅服务时钟** `ServiceHall`：临时关厅/再开放切 session、委托真实状态时点 `TimelineEvent`、按分场×客户合约的服务时长切片 `ServiceSlice`、占用时段通行票 `ServicePass`、可转时长迁移 `TransferRecord` |
+| `lending_desk/service_scenarios.py` | S6 三条确定性脚本：半日缩窗保留至安全关闭、只缩授权时窗、迁移备用场（含真实订单号解析与核查视图） |
+| `lending_desk/report.py` | 中文 Markdown 报告 + JSON 落盘（含服务厅切片/时点/通行票/迁移章节） |
+| `tests/test_lending_desk.py` | 21 个 unittest（S0-S5） |
+| `tests/test_service_hall.py` | 20 个 unittest（S6 服务时钟、切片口径、通行票闸门、迁移、护栏） |
 | `output/report.md` / `report.json` | 最近一次运行的完整报告（时间线、委托、成交、承诺覆盖、逐锁段核验） |
 
 ## 数量状态机（核定间四态分明）
@@ -95,6 +109,52 @@ python3 -m compileall -q lending_desk run_demo.py tests
   `LK-D2` 成交 1 + 在途 1 ≤ 有效 2；**3 手锁 = 2 落地 + 1 在途**，逐事件审计 0 违规，两遍回放摘要一致。
 
 备选策略 `exclusive`（先独占足额锁券再接受卖出）也已在 `inspect_contention` 中独立回放并通过审计；其「不足额绝不发单」的闸门由 `test_exclusive_policy_waits_when_not_enough` 直接断言。
+
+## S6 临时缩窗：未还原挂单计入哪一期服务时长？
+
+**结论先行**：计入「挂单真实在途、且厅处于开放服务状态」的那一期；关厅区间被裁掉，不计入任何一期。
+承诺时长按委托状态机的**真实状态跨度**计算（挂出→部分成交→撤销/再开放/终点的原始时点），
+**不以收市后汇总的账单代替等待状态**。
+
+### 专用时钟与状态时点
+
+- `HALL_CLOSE`（带停开许可号 `permit_id`、公告 `announcement_id`、开放合同 `contract_id`）
+  在真实关厅时刻收口当前 session，在场未回委托逐条记 `HALL_SUSPENDED`：**挂单不撤、不还原、不重写**，且关厅期间不撮合（即便买盘到达也只挂着）。
+- `HALL_REOPEN` 新开一段 session，同批委托记 `HALL_RESUMED` 恢复计时；再开放即补撮合。
+- 每张委托的 `SUBMITTED / PARTIAL_FILL / FILLED / CANCELLED / HALL_SUSPENDED /
+  HALL_RESUMED / TRANSFERRED / REOPENED` 都在 `hall.timeline` 留带时刻的痕，
+  `hall.events_of(order_id)` 从单一入口回读整条链（含迁移续段）。
+
+### 服务时长切片（按分场 × 客户合约）
+
+`hall.build_slices()` 把每张委托的在途跨度与厅开放区间求交：
+
+1. 部分成交点把跨度按**剩余在途手数**切开（如 2 手成 1 后，续段按 1 手计）；
+2. 与开放区间求交，关厅部分自然落到区间外被裁掉；
+3. 输出 `ServiceSlice(venue, commitment_id, session_id, start, end, lots, seconds)`，
+   再按「分场 × 合约」汇总服务秒/分钟与手·秒；`suspended_seconds` 单列被裁的等待秒数。
+
+主剧情（半日缩窗 11:00 关、13:00 开）实际切片：T-A 的 1 手续挂被切成
+`09:42–11:00`（4680 秒）与 `13:00–13:45`（2700 秒）两片，中间 2 小时关厅等待不计费；
+T-B 在 13:30 被真实撤销，其切片终点就是 13:30 而非 15:00 收市点。
+
+### 运营台的四个动作（均有独立反事实回放）
+
+| 题面动作 | 事件 | 落点 |
+| --- | --- | --- |
+| 先发占用时段通行票，验证下一意向能进入纸面回放 | `ISSUE_PASS` + `RUN_TARGET` | 票窗内发单成功并回写 `used_order_ids` |
+| 只改一笔在途单的真实撤销点 | `ORDER_CANCEL` | 13:30 撤销 T-B，预留锁量释放，时点入 timeline |
+| 挂单材料不变只缩授权时窗，看谁能完成后段 | `SHRINK_PASS` | 窗后意向 `PASS_WINDOW_CLOSED` 被挡；未领票的 T-B 照常补撮合 |
+| 临时关厅/再开放按真实起止生效 | `HALL_CLOSE/REOPEN` | session 切段、同批历史、关厅不撮合 |
+
+### 两条处置路线（题面给的二选一，工程都可回放）
+
+- **路线一·保留至安全关闭（`S6-hall-halfday-retain`）**：在 A 已挂的委托保留到 A 场
+  安全关闭时刻，再开放后续段在原场完成；新版动作不挪到 B 早开，不提前占节拍。
+- **路线二·合同迁移（`S6-transfer-backup`）**：尚无成交的可转服务时长按合约迁到
+  备用场 B 的备用时段 `B-BACKUP-1（12:30–14:00）`。**已部分成交者先分离**——成交部分
+  留在 A 场合约切片，仅未回余量迁移；续段复用同一 `lock_id/commitment_id/batch_id`，
+  原单置 `TRANSFERRED` 退出在途，续段 `REOPENED` 接棒同一锁段预留，故不发生双重预留。
 
 ## 委托人查询
 
