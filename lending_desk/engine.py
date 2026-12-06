@@ -18,6 +18,7 @@ from .market import Market
 from .model import (
     Bid, Event, EventType, Fill, OrderStatus, Quote, Target, clock, yuan,
 )
+from .service_hall import ServiceHall
 
 
 def to_jsonable(obj: Any) -> Any:
@@ -46,6 +47,15 @@ def state_digest(eng: "Simulation") -> str:
             for v in eng.market.venues.values() for b in v.bids.values()
         ],
     }
+    if eng.hall is not None:
+        payload["hall_sessions"] = eng.hall.sessions_view()
+        payload["hall_timeline"] = eng.hall.timeline_view()
+        payload["hall_passes"] = eng.hall.passes_view()
+        payload["hall_closures"] = [to_jsonable(c) for c in eng.hall.closures]
+        payload["hall_transfers"] = [to_jsonable(t) for t in eng.hall.transfers]
+        payload["service_slices"] = eng.hall.build_slices(
+            list(eng.desk.orders.values()), eng.end_ts,
+        )
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
 
 
@@ -172,12 +182,44 @@ class Simulation:
     """事件脚本 -> 状态。可重复构造以做独立回放比对。"""
 
     def __init__(self, events: list[Event], policy: str = "segmented",
-                 venues: tuple[str, ...] = ("V1", "V2")) -> None:
+                 venues: Optional[tuple[str, ...]] = None,
+                 use_hall: bool = False,
+                 hall_regular_venues: Optional[tuple[str, ...]] = None) -> None:
         self.events = sorted(events, key=lambda e: e.ts)  # 稳定排序保留同刻 authored 顺序
         self.policy = policy
+        if venues is None:
+            named = {
+                e.payload.get("venue")
+                for e in self.events
+                if e.type in (EventType.BID_ADD, EventType.BID_CANCEL,
+                              EventType.HALL_CLOSE, EventType.HALL_REOPEN,
+                              EventType.ISSUE_PASS)
+                and e.payload.get("venue")
+            }
+            venues = tuple(sorted(named)) if named else ("V1", "V2")
+        self.venues = venues
         self.room = LendingRoom()
         self.market = Market(venues)
-        self.desk = ExecutionDesk(self.room, self.market)
+        # 只有剧情含服务厅事件时才挂专用时钟（既有 S0-S5 行为保持不变）。
+        self.use_hall = use_hall or any(
+            e.type in (
+                EventType.HALL_CLOSE, EventType.HALL_REOPEN, EventType.ISSUE_PASS,
+                EventType.ORDER_CANCEL, EventType.SHRINK_PASS, EventType.TRANSFER_ORDER,
+            )
+            for e in self.events
+        )
+        if hall_regular_venues is None and self.use_hall:
+            # 只作为备用时段（backup_session）开放的分场不建常规段。
+            backup = {
+                e.payload["venue"] for e in self.events
+                if e.type == EventType.HALL_REOPEN and e.payload.get("backup_session")
+            }
+            hall_regular_venues = tuple(v for v in venues if v not in backup)
+        self.hall: Optional[ServiceHall] = (
+            ServiceHall(venues, regular_venues=hall_regular_venues)
+            if self.use_hall else None
+        )
+        self.desk = ExecutionDesk(self.room, self.market, self.hall)
         self.step_audits: list[dict[str, Any]] = []
         self.violations: list[str] = []
         self.end_ts = 0
@@ -272,8 +314,66 @@ class Simulation:
                 ev.ts, label=p.get("label"),
                 policy=p.get("policy", self.policy), cause="RUN_WAITING",
             )
+        elif et == EventType.HALL_CLOSE:
+            self._hall_close(ev)
+        elif et == EventType.HALL_REOPEN:
+            self._hall_reopen(ev)
+        elif et == EventType.ISSUE_PASS:
+            self.hall.issue_pass(
+                pass_id=p["pass_id"], venue=p["venue"], client_id=p["client_id"],
+                target_id=p["target_id"], start_ts=ev.ts if p.get("start_ts") is None
+                else p["start_ts"], end_ts=p["end_ts"], issued_ts=ev.ts,
+                permit_id=p.get("permit_id", ""),
+            )
+        elif et == EventType.ORDER_CANCEL:
+            self.desk.cancel_open_order(
+                p["order_id"], ev.ts, reason=p.get("reason", ""),
+            )
+        elif et == EventType.SHRINK_PASS:
+            self.hall.shrink_pass(
+                p["pass_id"], p["new_end_ts"], ev.ts, reason=p.get("reason", ""),
+            )
+        elif et == EventType.TRANSFER_ORDER:
+            self.desk.transfer_order(
+                p["order_id"], p["to_venue"], ev.ts,
+                to_session_id=p["to_session_id"],
+            )
         elif et == EventType.CLOSE:
+            if self.hall is not None:
+                self.hall.expire_passes(ev.ts)
             pass
+
+    # ------------------------------------------------------------ 服务厅事件
+    def _hall_close(self, ev: Event) -> None:
+        p = ev.payload
+        hall = self.hall
+        closure = hall.close_hall(
+            p["venue"], ev.ts, permit_id=p["permit_id"],
+            announcement_id=p["announcement_id"], contract_id=p["contract_id"],
+            reason=p.get("reason", ""),
+        )
+        resting = [o for o in self.desk.orders.values()
+                   if o.venue == p["venue"] and o.is_open]
+        hall.suspend_open_orders(p["venue"], ev.ts, resting)
+        self._last_closure = closure
+
+    def _hall_reopen(self, ev: Event) -> None:
+        p = ev.payload
+        hall = self.hall
+        closure = getattr(self, "_last_closure", None)
+        if p.get("backup_session"):
+            interval = hall.add_backup_session(
+                p["venue"], ev.ts, p["end_ts"], session_id=p.get("session_id"),
+            )
+        else:
+            interval = hall.reopen_hall(p["venue"], ev.ts, closure=closure)
+        resting = [o for o in self.desk.orders.values()
+                   if o.venue == p["venue"] and o.is_open]
+        hall.resume_open_orders(p["venue"], ev.ts, resting)
+        # 再开放即对在场挂单补撮合（同一批历史，行情事件不变）。
+        if p.get("rematch", True):
+            self.desk.rematch_after_reopen(p["venue"], ev.ts)
+        return interval
 
 
 @dataclasses.dataclass

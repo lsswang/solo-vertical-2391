@@ -271,7 +271,71 @@ def render_markdown(results: list[ScenarioResult]) -> str:
     return "\n".join(lines)
 
 
-def write_outputs(results: list[ScenarioResult], outdir: str | Path = "output") -> tuple[Path, Path]:
+def _service_hall_md(sid: str, title: str, eng, insp: dict) -> str:
+    """S6 服务厅：专用时钟、状态时点、服务时长切片、通行票、迁移。"""
+    out = [f"## {sid} · {title}", ""]
+    out.append("### 专用时钟（按真实起止的开放区间）")
+    rows = [[s["venue"], s["session_id"], s["kind"], s["open_clock"],
+             s["close_clock"], s["open_seconds"]] for s in insp["sessions"]]
+    out.append(_table(["分场", "时段号", "类型", "开放", "关闭", "开放秒"], rows))
+    if insp["closures"]:
+        out.append("临时关厅留痕（停开许可 / 公告 / 开放合同独立存档）：")
+        rows = [[c["venue"], c["close_clock"], c["reopen_clock"], c["permit_id"],
+                 c["announcement_id"], c["contract_id"], c["reason"]]
+                for c in insp["closures"]]
+        out.append(_table(["分场", "关厅", "再开放", "停开许可", "公告", "开放合同", "原因"], rows))
+    out.append(
+        f"关厅等待被裁时长（不计入任何一期服务）：**{insp['suspended_seconds']} 秒**"
+        f"（{insp['suspended_seconds'] // 3600} 小时）。\n"
+    )
+
+    out.append("### 委托真实状态时点（可回读每张未成交/部分成交/撤销/再开放）")
+    rows = [[e["clock"], e["order_id"], e["venue"], e["kind"], e["lots"], e["detail"]]
+            for e in insp["timeline"]]
+    out.append(_table(["时刻", "委托", "分场", "状态时点", "手数", "说明"], rows))
+
+    out.append("### 服务时长切片（按分场 × 客户合约，关厅区间已裁掉）")
+    rows = [[s["order_id"], s["client_id"], s["commitment_id"], s["venue"],
+             s["session_id"], s["start_clock"], s["end_clock"], s["lots"],
+             s["seconds"], s["status_at_end"]] for s in insp["service_slices"]]
+    out.append(_table(
+        ["委托", "客户", "合约", "分场", "时段", "起", "止", "在途手", "服务秒", "终点状态"],
+        rows))
+    drows = [[d["venue"], d["commitment_id"], d["client_id"], d["open_minutes"],
+              d["open_seconds"], d["lot_seconds"], ", ".join(d["order_ids"])]
+             for d in insp["duration"]["by_venue_contract"]]
+    out.append("按分场 × 合约汇总：")
+    out.append(_table(
+        ["分场", "合约", "客户", "服务分钟", "服务秒", "手·秒", "委托"], drows))
+
+    if insp["passes"]:
+        out.append("### 占用时段通行票（授权时窗）")
+        rows = [[p["pass_id"], p["venue"], p["target_id"], p["start_clock"],
+                 p["end_clock"], p["status"], p["end_state"],
+                 ", ".join(p["used_order_ids"]) or "—",
+                 "; ".join(f"{h['clock']}->{h['new_end_clock']}"
+                           for h in p["shrink_history"]) or "—"]
+                for p in insp["passes"]]
+        out.append(_table(
+            ["票号", "分场", "目标", "起", "止", "现状", "曾处置", "占用委托", "缩窗史"], rows))
+    if insp["transfers"]:
+        out.append("### 可转服务时长迁移（部分成交先分离，仅未回余量占用备用时段）")
+        rows = [[t["order_id"], t["new_order_id"], t["from_venue"], t["to_venue"],
+                 t["lots"], t["clock"], t["to_session_id"]]
+                for t in insp["transfers"]]
+        out.append(_table(
+            ["原场委托", "备用场续段", "原场", "备用场", "迁移手", "时刻", "备用时段"], rows))
+    out.append(
+        f"审计违规 {len(eng.violations)}；券源不变量与两遍回放确定性由测试统一核验。\n"
+    )
+    return "\n".join(out)
+
+
+def write_outputs(
+    results: list[ScenarioResult],
+    outdir: str | Path = "output",
+    service_results: list[tuple] | None = None,
+) -> tuple[Path, Path]:
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -284,10 +348,34 @@ def write_outputs(results: list[ScenarioResult], outdir: str | Path = "output") 
         ),
         "scenarios": [result_to_dict(r) for r in results],
     }
+    md_lines = [render_markdown(results)]
+    if service_results:
+        service_payload = []
+        service_ok = True
+        for sid, title, eng, insp in service_results:
+            clean = not eng.violations
+            service_ok = service_ok and clean
+            service_payload.append({
+                "scenario_id": sid, "title": title,
+                "violations": eng.violations, "audit_clean": clean,
+                "inspect": to_jsonable(insp),
+                "events": [
+                    {"eid": e.eid, "ts": e.ts, "clock": clock(e.ts),
+                     "type": e.type.value, "payload": to_jsonable(e.payload)}
+                    for e in eng.events
+                ],
+            })
+            md_lines.append("---\n")
+            md_lines.append(_service_hall_md(sid, title, eng, insp))
+        payload["service_hall"] = {
+            "scenario_count": len(service_results), "all_ok": service_ok,
+            "scenarios": service_payload,
+        }
+        payload["all_ok"] = payload["all_ok"] and service_ok
     json_path = out / "report.json"
     json_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8",
     )
     md_path = out / "report.md"
-    md_path.write_text(render_markdown(results), encoding="utf-8")
+    md_path.write_text("\n".join(md_lines), encoding="utf-8")
     return json_path, md_path

@@ -9,9 +9,12 @@
 from .engine import Auditor, Simulation, run_scenario
 from .model import LOT_SIZE, Event, EventType, P, T, clock, yuan
 from .scenarios import SPECS, build_results
+from .service_hall import ServiceHall
+from .service_scenarios import run_service_scenarios
 
 __all__ = [
     "Auditor", "Simulation", "run_scenario", "LOT_SIZE",
     "Event", "EventType", "P", "T", "clock", "yuan",
     "SPECS", "build_results",
+    "ServiceHall", "run_service_scenarios",
 ]

@@ -11,7 +11,7 @@ S5 contention       : 另一段时窗——两组同价各至少 1 手、仅 3 �
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Callable
 
 from .engine import Simulation
 from .ledger import LendingRoom

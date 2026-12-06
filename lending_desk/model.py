@@ -50,6 +50,13 @@ class EventType(str, Enum):
     RUN_TARGET = "RUN_TARGET"             # 对单个已有目标执行一次（含复办）
     RUN_WAITING = "RUN_WAITING"           # 扫描全部等待目标并执行
     CLOSE = "CLOSE"                       # 时窗结束（快照回放终点）
+    # ---- 交易厅服务时钟（S6 临时关厅 / 再开放 / 授权时窗 / 迁移）----
+    HALL_CLOSE = "HALL_CLOSE"           # 运营台临时关厅（含停开许可号，期间不撮合、计时暂停）
+    HALL_REOPEN = "HALL_REOPEN"         # 按真实起止再开放（同批历史原样保留）
+    ISSUE_PASS = "ISSUE_PASS"           # 发占用时段通行票（授权时窗），回读可核验
+    ORDER_CANCEL = "ORDER_CANCEL"       # 只改一笔在途单的真实撤销点
+    SHRINK_PASS = "SHRINK_PASS"         # 以不变的挂单材料缩掉授权时窗
+    TRANSFER_ORDER = "TRANSFER_ORDER"   # 把可转服务时长迁移到备用场/备用时段
 
 
 @dataclass
@@ -171,6 +178,22 @@ class OrderStatus(str, Enum):
     PARTIAL = "PARTIALLY_FILLED"      # 部分成交，剩余未回
     FILLED = "FILLED"                 # 全部成交
     CANCELLED = "CANCELLED"           # 未成交部分被撤销（IOC 或风控撤单）
+    TRANSFERRED = "TRANSFERRED"       # 未成交可转时长已迁移到备用场（原场服务终结）
+    REOPENED = "REOPENED"             # 迁移后在备用场再开放（同一委托的续段，仍在途）
+
+
+@dataclass
+class TransferRecord:
+    """一次「可转服务时长迁移」的完整留痕：原场剩余服务续到备用场，历史不重写。"""
+
+    order_id: str
+    from_venue: str
+    to_venue: str
+    lots: int
+    ts: int
+    from_session_id: str
+    to_session_id: str
+    new_order_id: str                 # 备用场续段委托号（同券源链、同客户合约）
 
 
 @dataclass
@@ -197,6 +220,10 @@ class SellOrder:
     terminal_ts: Optional[int] = None
     fill_ids: list[str] = field(default_factory=list)
     note: str = ""
+    # 服务厅扩展：迁移链（原场单 -> 备用场续段）与最初发单场所。
+    origin_venue: str = ""
+    transfer_of: str = ""              # 非空表示本单是某原场单的备用场续段
+    transfers: list[TransferRecord] = field(default_factory=list)
 
     @property
     def remaining(self) -> int:
@@ -204,7 +231,9 @@ class SellOrder:
 
     @property
     def is_open(self) -> bool:
-        return self.status in (OrderStatus.NEW, OrderStatus.PARTIAL)
+        return self.status in (
+            OrderStatus.NEW, OrderStatus.PARTIAL, OrderStatus.REOPENED,
+        )
 
 
 @dataclass
@@ -266,3 +295,100 @@ class RunRecord:
 
 class DeskError(RuntimeError):
     """业务规则被违反（如券源超分、参考量被当作可靠券源）。"""
+
+
+# ============================================================ 交易厅服务时钟
+class TimelineKind(str, Enum):
+    """委托真实状态机的可回读时点（等待状态以原始时点为准，不用收市账单代替）。"""
+
+    SUBMITTED = "SUBMITTED"             # 已挂出（已占用锁券、进入纸面回放）
+    PARTIAL_FILL = "PARTIAL_FILL"       # 部分成交时点
+    FILLED = "FILLED"                   # 全部成交时点
+    CANCELLED = "CANCELLED"             # 真实撤销点（含临时关厅/运营台改单）
+    HALL_SUSPENDED = "HALL_SUSPENDED"   # 关厅：挂单保留但服务计时暂停
+    HALL_RESUMED = "HALL_RESUMED"       # 再开放：同一批历史恢复计时
+    TRANSFERRED = "TRANSFERRED"         # 可转服务时长迁移到备用场/备用时段
+    REOPENED = "REOPENED"               # 迁移后在备用场再开放（同一 order_id 的续段）
+
+
+@dataclass
+class TimelineEvent:
+    """委托状态机上的一个真实时点；每张未成交/部分成交/撤销/再开放都可回读。"""
+
+    ts: int
+    kind: TimelineKind
+    order_id: str
+    venue: str
+    detail: str = ""
+    lots: int = 0                       # 该时点涉及的手数（成交/撤销/迁移量）
+
+
+@dataclass
+class ServiceSlice:
+    """服务时长切片：按分场 × 客户合约（承诺）切出的一段真实开放服务跨度。
+
+    - 起止取委托真实状态时点（SUBMITTED/迁移 -> 成交/撤销/再开放/终点）；
+    - 只统计落在厅开放区间内的部分，关厅区间自动裁掉（承诺时长按真实状态跨度）；
+    - 跨关厅的挂单会被切成两片，关厅时长不计入任何一期服务时长。
+    """
+
+    order_id: str
+    target_id: str
+    client_id: str
+    commitment_id: str
+    venue: str
+    session_id: str
+    start_ts: int
+    end_ts: int
+    lots: int                           # 该切片占用的在途手数（部分成交后按剩余手数切片）
+    status_at_end: str
+    seconds: int = 0
+
+    @property
+    def minutes(self) -> int:
+        return self.seconds // 60
+
+
+@dataclass
+class HallInterval:
+    """一段厅开放区间（分场）。临时关厅/再开放会把一个场切成多个 session。"""
+
+    venue: str
+    session_id: str
+    open_ts: int
+    close_ts: int                       # 该段的真实关闭时刻（常规收市或临时关厅）
+    kind: str = "REGULAR"               # REGULAR 常规 / REOPENED 再开放 / BACKUP 备用时段
+
+
+@dataclass
+class HallClosure:
+    """一次经许可的临时关厅留痕（停开许可号、公告、开放合同独立留档）。"""
+
+    venue: str
+    close_ts: int
+    reopen_ts: Optional[int]
+    permit_id: str
+    announcement_id: str
+    contract_id: str
+    reason: str = ""
+
+
+@dataclass
+class ServicePass:
+    """占用时段通行票（授权时窗）：先发票验证下一意向能进入纸面回放，再可被缩窗。"""
+
+    pass_id: str
+    venue: str
+    client_id: str
+    target_id: str
+    start_ts: int
+    end_ts: int
+    issued_ts: int
+    permit_id: str = ""
+    status: str = "ISSUED"              # ISSUED / SHRUNK / EXHAUSTED / EXPIRED（生命周期现状）
+    end_state: str = "ISSUED"           # 曾发生过的处置：ISSUED / SHRUNK（不被到期覆盖）
+    shrink_history: list[dict[str, Any]] = field(default_factory=list)
+    used_order_ids: list[str] = field(default_factory=list)
+
+    def covers(self, ts: int) -> bool:
+        return self.start_ts <= ts <= self.end_ts and self.status in ("ISSUED", "SHRUNK")

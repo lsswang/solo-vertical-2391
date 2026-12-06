@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+
+# 起始提交保留的单独 Git 工作树
+.worktrees/

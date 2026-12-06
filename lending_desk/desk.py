@@ -18,14 +18,17 @@ from typing import Optional
 from .ledger import LendingRoom
 from .market import Market
 from .model import (
-    DeskError, Fill, OrderStatus, RunRecord, SellOrder, Target, clock,
+    DeskError, Fill, OrderStatus, RunRecord, SellOrder, Target,
+    TimelineKind, TransferRecord, clock,
 )
 
 
 class ExecutionDesk:
-    def __init__(self, room: LendingRoom, market: Market) -> None:
+    def __init__(self, room: LendingRoom, market: Market,
+                 hall: Optional["ServiceHall"] = None) -> None:
         self.room = room
         self.market = market
+        self.hall = hall
         self.targets: dict[str, Target] = {}
         self.orders: dict[str, SellOrder] = {}
         self.fills: list[Fill] = []
@@ -111,14 +114,61 @@ class ExecutionDesk:
             tif=target.tif,
             created_ts=ts,
             note=f"限价 {target.limit_cents / 100:.2f} 元/股",
+            origin_venue=venue,
         )
+
+    def _hall_open(self, venue: str, ts: int) -> bool:
+        return self.hall is None or self.hall.is_open(venue, ts)
 
     def _submit(self, order: SellOrder, lock, ts: int, rec: RunRecord) -> list[Fill]:
         # 1) 先占用已核锁段（超分直接抛错，回放立即失败）。
         self.room.reserve_at(lock, order.qty, ts, order.order_id)
         self.orders[order.order_id] = order
+        if self.hall is not None:
+            self.hall.record(ts, TimelineKind.SUBMITTED, order,
+                             detail="委托已挂出并占用锁券，进入纸面回放",
+                             lots=order.qty)
+        if self.hall is not None:
+            gate = self.hall.pass_for(order.target_id, order.venue, ts)
+            if gate is None:
+                # 通行票按目标发放、可跨该目标配置的任一分场使用。
+                gate = next(
+                    (p for p in self.hall.passes.values()
+                     if p.target_id == order.target_id and p.covers(ts)),
+                    None,
+                )
+            if gate is not None and order.order_id not in gate.used_order_ids:
+                self.hall.mark_pass_used(gate.pass_id, order.order_id)
 
-        # 2) 即时撮合。
+        # 2) 即时撮合（关厅期间不撮合：挂单保留，等再开放后由补撮合接手）。
+        new_fills: list[Fill] = []
+        if self._hall_open(order.venue, ts):
+            new_fills = self._match_and_settle(order, lock, ts)
+
+        # 3) 订单终结与未用锁释放。
+        if order.remaining == 0:
+            order.status = OrderStatus.FILLED
+            order.terminal_ts = ts
+            if self.hall is not None:
+                self.hall.record(ts, TimelineKind.FILLED, order,
+                                 detail="全部成交", lots=0)
+        elif order.tif == "IOC":
+            # 关厅期间 IOC 同样不允许在关闭场撮合；未成交即撤并释放。
+            order.status = OrderStatus.CANCELLED
+            order.terminal_ts = ts
+            self.room.release(lock, order.remaining)
+            if self.hall is not None:
+                self.hall.record(
+                    ts, TimelineKind.CANCELLED, order,
+                    detail="IOC 未成交即时撤销（真实撤销点）",
+                    lots=order.qty - order.filled,
+                )
+        else:
+            order.status = OrderStatus.PARTIAL if order.filled > 0 else OrderStatus.NEW
+        return new_fills
+
+    def _match_and_settle(self, order: SellOrder, lock, ts: int) -> list[Fill]:
+        """在当前开放场对一张在途卖单撮合，并把成交/部分成交时点写入状态机。"""
         matches = self.market.match_sell(order, ts)
         new_fills: list[Fill] = []
         for m in matches:
@@ -144,23 +194,23 @@ class ExecutionDesk:
             new_fills.append(f)
             order.filled += m.lots
             order.fill_ids.append(f.fill_id)
-            # 3) 成交把预留转为覆盖。
+            # 成交把预留转为覆盖。
             self.room.settle_fill(lock, m.lots)
-
-        # 4) 订单终结与未用锁释放。
-        if order.remaining == 0:
-            order.status = OrderStatus.FILLED
-            order.terminal_ts = ts
-        elif order.tif == "IOC":
-            order.status = OrderStatus.CANCELLED
-            order.terminal_ts = ts
-            self.room.release(lock, order.remaining)
-        else:
-            order.status = OrderStatus.PARTIAL if order.filled > 0 else OrderStatus.NEW
+        if self.hall is not None and matches:
+            kind = (TimelineKind.FILLED if order.remaining == 0
+                    else TimelineKind.PARTIAL_FILL)
+            self.hall.record(
+                ts, kind, order,
+                detail=("全部成交" if order.remaining == 0
+                        else f"部分成交 {sum(m.lots for m in matches)} 手，剩余续挂"),
+                lots=order.remaining,
+            )
         return new_fills
 
     def rematch_venue(self, venue_id: str, symbol: str, ts: int) -> list[Fill]:
-        """新买盘到达后，对该场所上的 DAY 在途卖单补撮合。"""
+        """新买盘到达后，对该场所上的 DAY 在途卖单补撮合（关厅期间暂停）。"""
+        if self.hall is not None and not self.hall.is_open(venue_id, ts):
+            return []
         produced: list[Fill] = []
         open_orders = [
             o for o in self.orders.values()
@@ -170,31 +220,88 @@ class ExecutionDesk:
         open_orders.sort(key=lambda o: (o.created_ts, o.order_id))
         for order in open_orders:
             lock = self.room.locks[order.lock_id]
-            matches = self.market.match_sell(order, ts)
-            for m in matches:
-                f = Fill(
-                    fill_id=self.new_id("F"),
-                    order_id=order.order_id,
-                    target_id=order.target_id,
-                    run_id=order.run_id,
-                    client_id=order.client_id,
-                    symbol=order.symbol,
-                    venue=order.venue,
-                    bid_id=m.bid.bid_id,
-                    lock_id=lock.lock_id,
-                    commitment_id=lock.commitment_id,
-                    lender_id=lock.lender_id,
-                    alias_id=lock.alias_id,
-                    batch_id=lock.batch_id,
-                    price_cents=m.bid.price_cents,
-                    lots=m.lots,
-                    ts=ts,
-                )
-                self.fills.append(f)
-                produced.append(f)
-                order.filled += m.lots
-                order.fill_ids.append(f.fill_id)
-                self.room.settle_fill(lock, m.lots)
+            # FILLED/PARTIAL_FILL 时点已在 _match_and_settle 记录，这里只收口订单状态。
+            produced.extend(self._match_and_settle(order, lock, ts))
+            if order.remaining == 0:
+                order.status = OrderStatus.FILLED
+                order.terminal_ts = ts
+            elif order.filled > 0:
+                order.status = OrderStatus.PARTIAL
+        return produced
+
+    # ------------------------------------------------------------ 服务厅操作
+    def cancel_open_order(self, order_id: str, ts: int,
+                          reason: str = "") -> SellOrder:
+        """只改一笔在途单的真实撤销点：未成交余量撤销并把预留锁量释放回池。"""
+        order = self.orders.get(order_id)
+        if order is None:
+            raise DeskError(f"撤销目标委托不存在: {order_id}")
+        if not order.is_open:
+            raise DeskError(
+                f"委托 {order_id} 已终结（{order.status.value}），不能再撤销"
+            )
+        lock = self.room.locks[order.lock_id]
+        remaining = order.remaining
+        order.status = OrderStatus.CANCELLED
+        order.terminal_ts = ts
+        self.room.release(lock, remaining)
+        if self.hall is not None:
+            self.hall.record(
+                ts, TimelineKind.CANCELLED, order,
+                detail=f"运营台真实撤销点（{reason or '未注明'}），释放 {remaining} 手预留",
+                lots=remaining,
+            )
+        return order
+
+    def transfer_order(self, order_id: str, to_venue: str, ts: int,
+                       to_session_id: str) -> SellOrder:
+        """把一张在途单的可转服务时长迁到备用场，返回备用场续段委托。
+
+        原场单置 TRANSFERRED（其原场服务到此终结），续段复用同一锁券/承诺/批次链，
+        剩余手数仍由同一锁段预留，不发生双重预留；迁移与再开放各留一个真实时点。
+        """
+        if self.hall is None:
+            raise DeskError("未启用服务大厅，不能迁移委托")
+        order = self.orders.get(order_id)
+        if order is None:
+            raise DeskError(f"迁移目标委托不存在: {order_id}")
+        if not order.is_open:
+            raise DeskError(f"委托 {order_id} 已终结，无可转服务时长")
+        new_id = self.new_id("O")
+        transfer = self.hall.transfer_open_order(
+            order=order, to_venue=to_venue, ts=ts,
+            to_session_id=to_session_id, new_order_id=new_id,
+        )
+        lock = self.room.locks[order.lock_id]
+        cont = SellOrder(
+            order_id=new_id, target_id=order.target_id, run_id=order.run_id,
+            client_id=order.client_id, symbol=order.symbol,
+            lock_id=order.lock_id, commitment_id=order.commitment_id,
+            lender_id=order.lender_id, alias_id=order.alias_id,
+            batch_id=order.batch_id, venue=to_venue,
+            limit_cents=order.limit_cents, qty=order.remaining,
+            tif=order.tif, created_ts=ts, status=OrderStatus.REOPENED,
+            note=f"由 {order_id} 迁移的备用场续段", origin_venue=order.origin_venue,
+            transfer_of=order.order_id,
+        )
+        cont.filled = 0
+        self.orders[new_id] = cont
+        # 预留仍挂在同一锁段上：原单已不再 is_open，续段接棒，锁量不重复占用。
+        self.hall.record_reopen(ts, cont, transfer)
+        return cont
+
+    def rematch_after_reopen(self, venue_id: str, ts: int) -> list[Fill]:
+        """再开放后对该场全部在途委托补撮合（含备用场迁移续段）。"""
+        produced: list[Fill] = []
+        open_orders = [
+            o for o in self.orders.values()
+            if o.venue == venue_id and o.is_open and o.created_ts <= ts
+        ]
+        open_orders.sort(key=lambda o: (o.created_ts, o.order_id))
+        for order in open_orders:
+            lock = self.room.locks[order.lock_id]
+            # FILLED/PARTIAL_FILL 时点已在 _match_and_settle 记录，这里只收口订单状态。
+            produced.extend(self._match_and_settle(order, lock, ts))
             if order.remaining == 0:
                 order.status = OrderStatus.FILLED
                 order.terminal_ts = ts
@@ -231,6 +338,24 @@ class ExecutionDesk:
             rec.status = "TARGET_DONE"
             rec.message = f"目标 {target_id} 已成交 {already} 手，敞口达成，不再发单"
             return rec
+
+        # 服务厅通行票闸门：仅当该目标领过占用时段通行票时才校验授权时窗。
+        # 先于锁量判断——缩窗后即使锁仍在途，窗外意向也不能进入纸面回放。
+        if self.hall is not None and any(
+            p.target_id == target_id for p in self.hall.passes.values()
+        ):
+            gate_venue = next(
+                (v for v in target.venues
+                 if self.hall.pass_for(target_id, v, ts) is not None),
+                None,
+            )
+            if gate_venue is None:
+                rec.status = "PASS_WINDOW_CLOSED"
+                rec.message = (
+                    f"授权时窗已在 {clock(ts)} 前关闭（通行票缩窗/到期），"
+                    "挂单材料不变但后段意向不能再进入纸面回放"
+                )
+                return rec
 
         segs = self.room.segments_for(target.client_id, target.symbol, ts)
         avail_total = sum(l.uncovered_at(ts) for l in segs)

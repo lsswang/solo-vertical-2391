@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from lending_desk.scenarios import build_results  # noqa: E402
 from lending_desk.report import write_outputs  # noqa: E402
 from lending_desk.model import clock  # noqa: E402
+from lending_desk.service_scenarios import run_service_scenarios  # noqa: E402
 
 
 def print_console_summary(results) -> None:
@@ -72,19 +73,48 @@ def print_console_summary(results) -> None:
     print("=" * 78)
 
 
+def print_service_hall_summary(service_results) -> None:
+    print("\n" + "=" * 78)
+    print("交易厅服务时钟 —— 临时缩窗 / 再开放 / 通行票 / 服务时长切片（合成盘口）")
+    print("=" * 78)
+    for sid, title, eng, insp in service_results:
+        print(f"\n■ {sid}  {title}")
+        print(f"  审计违规 {len(eng.violations)} | 开放时段 "
+              f"{[(s['venue'], s['open_clock'] + '~' + s['close_clock']) for s in insp['sessions']]}")
+        print(f"  关厅等待裁出 {insp['suspended_seconds']} 秒（不计入任何一期服务时长）")
+        for d in insp["duration"]["by_venue_contract"]:
+            print(f"  切片 {d['venue']}/{d['commitment_id']}（客户 {d['client_id']}）: "
+                  f"服务 {d['open_minutes']} 分钟 / {d['lot_seconds']} 手·秒，委托 {d['order_ids']}")
+        for e in insp["timeline"]:
+            if e["kind"] in ("CANCELLED", "TRANSFERRED", "REOPENED",
+                             "HALL_SUSPENDED", "HALL_RESUMED"):
+                print(f"    时点 {e['clock']} {e['kind']} 委托{e['order_id']} "
+                      f"场{e['venue']} {e['lots']}手 - {e['detail']}")
+        for p in insp["passes"]:
+            print(f"  通行票 {p['pass_id']}: {p['start_clock']}~{p['end_clock']} "
+                  f"现状{p['status']} 曾处置{p['end_state']} 占用{p['used_order_ids']}")
+        if eng.violations:
+            for v in eng.violations:
+                print(f"  ❌ VIOLATION: {v}")
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     write = "--no-write" not in argv
     results = build_results()
     print_console_summary(results)
+    service_results = run_service_scenarios()
+    print_service_hall_summary(service_results)
     if write:
-        json_path, md_path = write_outputs(results, ROOT / "output")
+        json_path, md_path = write_outputs(
+            results, ROOT / "output", service_results=service_results,
+        )
         print(f"\n报告已写出:\n  {md_path}\n  {json_path}")
     ok = all(
         not r.engine.violations and r.replay_digest_match
         and r.source_report["all_no_double_support"]
         for r in results
-    )
+    ) and all(not eng.violations for _, _, eng, _ in service_results)
     return 0 if ok else 1
 
 

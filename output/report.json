@@ -3962,5 +3962,1637 @@
         }
       ]
     }
-  ]
+  ],
+  "service_hall": {
+    "scenario_count": 3,
+    "all_ok": true,
+    "scenarios": [
+      {
+        "scenario_id": "S6-hall-halfday-retain",
+        "title": "半日缩窗·保留至安全关闭（真实状态跨度切片）",
+        "violations": [],
+        "audit_clean": true,
+        "inspect": {
+          "sessions": [
+            {
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "kind": "REGULAR",
+              "open_ts": 34200,
+              "open_clock": "09:30:00",
+              "close_ts": 39600,
+              "close_clock": "11:00:00",
+              "open_seconds": 5400
+            },
+            {
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "kind": "REOPENED",
+              "open_ts": 46800,
+              "open_clock": "13:00:00",
+              "close_ts": 54000,
+              "close_clock": "15:00:00",
+              "open_seconds": 7200
+            }
+          ],
+          "closures": [
+            {
+              "venue": "A",
+              "close_clock": "11:00:00",
+              "reopen_clock": "13:00:00",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A",
+              "reason": "交易厅临时缩短营业（半日缩窗）"
+            }
+          ],
+          "timeline": [
+            {
+              "ts": 34920,
+              "clock": "09:42:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 34920,
+              "clock": "09:42:00",
+              "kind": "PARTIAL_FILL",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "部分成交 1 手，剩余续挂"
+            },
+            {
+              "ts": 34980,
+              "clock": "09:43:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 46800,
+              "clock": "13:00:00",
+              "kind": "HALL_RESUMED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "再开放：同一批历史恢复服务计时"
+            },
+            {
+              "ts": 46800,
+              "clock": "13:00:00",
+              "kind": "HALL_RESUMED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "再开放：同一批历史恢复服务计时"
+            },
+            {
+              "ts": 48600,
+              "clock": "13:30:00",
+              "kind": "CANCELLED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "运营台真实撤销点（运营台按真实起止处置在途单），释放 2 手预留"
+            },
+            {
+              "ts": 49500,
+              "clock": "13:45:00",
+              "kind": "FILLED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 0,
+              "detail": "全部成交"
+            }
+          ],
+          "passes": [
+            {
+              "pass_id": "PASS-A",
+              "venue": "A",
+              "client_id": "R-A",
+              "target_id": "T-A",
+              "issued_clock": "09:40:00",
+              "start_clock": "09:40:00",
+              "end_clock": "14:30:00",
+              "status": "EXPIRED",
+              "end_state": "ISSUED",
+              "permit_id": "PERMIT-OPEN-1",
+              "used_order_ids": [
+                "O-0001"
+              ],
+              "shrink_history": []
+            }
+          ],
+          "transfers": [],
+          "service_slices": [
+            {
+              "order_id": "O-0001",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:42:00",
+              "end_clock": "11:00:00",
+              "seconds": 4680,
+              "minutes": 78,
+              "lots": 1,
+              "status_at_end": "FILLED"
+            },
+            {
+              "order_id": "O-0001",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "start_clock": "13:00:00",
+              "end_clock": "13:45:00",
+              "seconds": 2700,
+              "minutes": 45,
+              "lots": 1,
+              "status_at_end": "FILLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:43:00",
+              "end_clock": "11:00:00",
+              "seconds": 4620,
+              "minutes": 77,
+              "lots": 2,
+              "status_at_end": "CANCELLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "start_clock": "13:00:00",
+              "end_clock": "13:30:00",
+              "seconds": 1800,
+              "minutes": 30,
+              "lots": 2,
+              "status_at_end": "CANCELLED"
+            }
+          ],
+          "duration": {
+            "by_venue_contract": [
+              {
+                "venue": "A",
+                "commitment_id": "C-A",
+                "client_id": "R-A",
+                "open_seconds": 7380,
+                "lot_seconds": 7380,
+                "slices": 2,
+                "open_minutes": 123,
+                "order_ids": [
+                  "O-0001"
+                ]
+              },
+              {
+                "venue": "A",
+                "commitment_id": "C-B",
+                "client_id": "R-B",
+                "open_seconds": 6420,
+                "lot_seconds": 12840,
+                "slices": 2,
+                "open_minutes": 107,
+                "order_ids": [
+                  "O-0002"
+                ]
+              }
+            ],
+            "total_open_seconds": 13800
+          },
+          "suspended_seconds": 14400,
+          "orders": [
+            {
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 2,
+              "remaining": 0,
+              "status": "FILLED",
+              "created_clock": "09:42:00",
+              "terminal_clock": "13:45:00",
+              "commitment_id": "C-A",
+              "lock_id": "LK-A"
+            },
+            {
+              "order_id": "O-0002",
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 0,
+              "remaining": 2,
+              "status": "CANCELLED",
+              "created_clock": "09:43:00",
+              "terminal_clock": "13:30:00",
+              "commitment_id": "C-B",
+              "lock_id": "LK-B"
+            }
+          ],
+          "fills": [
+            {
+              "fill_id": "F-0001",
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "venue": "A",
+              "lots": 1,
+              "clock": "09:42:00",
+              "lock_id": "LK-A"
+            },
+            {
+              "fill_id": "F-0002",
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "venue": "A",
+              "lots": 1,
+              "clock": "13:45:00",
+              "lock_id": "LK-A"
+            }
+          ]
+        },
+        "events": [
+          {
+            "eid": "S6-TA",
+            "ts": 33600,
+            "clock": "09:20:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 1,
+              "name": "A 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6-TB",
+            "ts": 33660,
+            "clock": "09:21:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 2,
+              "name": "B 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6-QA",
+            "ts": 33900,
+            "clock": "09:25:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6-QB",
+            "ts": 33960,
+            "clock": "09:26:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6-LA",
+            "ts": 34080,
+            "clock": "09:28:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-A",
+              "commitment_id": "C-A",
+              "confirm_id": "CF-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6-LB",
+            "ts": 34140,
+            "clock": "09:29:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-B",
+              "commitment_id": "C-B",
+              "confirm_id": "CF-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6-BID1",
+            "ts": 34260,
+            "clock": "09:31:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-A1",
+              "venue": "A",
+              "symbol": "600016.SH",
+              "price_cents": 1000,
+              "lots": 1
+            }
+          },
+          {
+            "eid": "S6-PASS",
+            "ts": 34800,
+            "clock": "09:40:00",
+            "type": "ISSUE_PASS",
+            "payload": {
+              "pass_id": "PASS-A",
+              "venue": "A",
+              "client_id": "R-A",
+              "target_id": "T-A",
+              "end_ts": 52200,
+              "permit_id": "PERMIT-OPEN-1"
+            }
+          },
+          {
+            "eid": "S6-RUN-A",
+            "ts": 34920,
+            "clock": "09:42:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "run_id": "S6-RA"
+            }
+          },
+          {
+            "eid": "S6-RUN-B",
+            "ts": 34980,
+            "clock": "09:43:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "run_id": "S6-RB"
+            }
+          },
+          {
+            "eid": "S6-CLOSE",
+            "ts": 39600,
+            "clock": "11:00:00",
+            "type": "HALL_CLOSE",
+            "payload": {
+              "venue": "A",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A",
+              "reason": "交易厅临时缩短营业（半日缩窗）"
+            }
+          },
+          {
+            "eid": "S6-REOPEN",
+            "ts": 46800,
+            "clock": "13:00:00",
+            "type": "HALL_REOPEN",
+            "payload": {
+              "venue": "A",
+              "rematch": false
+            }
+          },
+          {
+            "eid": "S6-CANCEL-B",
+            "ts": 48600,
+            "clock": "13:30:00",
+            "type": "ORDER_CANCEL",
+            "payload": {
+              "reason": "运营台按真实起止处置在途单",
+              "order_id": "O-0002"
+            }
+          },
+          {
+            "eid": "S6-BID2",
+            "ts": 49500,
+            "clock": "13:45:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-A2",
+              "venue": "A",
+              "symbol": "600016.SH",
+              "price_cents": 1001,
+              "lots": 1
+            }
+          },
+          {
+            "eid": "S6-END",
+            "ts": 54000,
+            "clock": "15:00:00",
+            "type": "CLOSE",
+            "payload": {}
+          }
+        ]
+      },
+      {
+        "scenario_id": "S6-shrink-pass",
+        "title": "挂单材料不变·只缩授权时窗（谁能完成后段）",
+        "violations": [],
+        "audit_clean": true,
+        "inspect": {
+          "sessions": [
+            {
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "kind": "REGULAR",
+              "open_ts": 34200,
+              "open_clock": "09:30:00",
+              "close_ts": 39600,
+              "close_clock": "11:00:00",
+              "open_seconds": 5400
+            },
+            {
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "kind": "REOPENED",
+              "open_ts": 46800,
+              "open_clock": "13:00:00",
+              "close_ts": 54000,
+              "close_clock": "15:00:00",
+              "open_seconds": 7200
+            }
+          ],
+          "closures": [
+            {
+              "venue": "A",
+              "close_clock": "11:00:00",
+              "reopen_clock": "13:00:00",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A",
+              "reason": ""
+            }
+          ],
+          "timeline": [
+            {
+              "ts": 34500,
+              "clock": "09:35:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 34500,
+              "clock": "09:35:00",
+              "kind": "PARTIAL_FILL",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "部分成交 1 手，剩余续挂"
+            },
+            {
+              "ts": 34560,
+              "clock": "09:36:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 46800,
+              "clock": "13:00:00",
+              "kind": "HALL_RESUMED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "再开放：同一批历史恢复服务计时"
+            },
+            {
+              "ts": 46800,
+              "clock": "13:00:00",
+              "kind": "HALL_RESUMED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "再开放：同一批历史恢复服务计时"
+            },
+            {
+              "ts": 49500,
+              "clock": "13:45:00",
+              "kind": "FILLED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 0,
+              "detail": "全部成交"
+            },
+            {
+              "ts": 49500,
+              "clock": "13:45:00",
+              "kind": "PARTIAL_FILL",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 1,
+              "detail": "部分成交 1 手，剩余续挂"
+            }
+          ],
+          "passes": [
+            {
+              "pass_id": "PASS-S",
+              "venue": "A",
+              "client_id": "R-A",
+              "target_id": "T-A",
+              "issued_clock": "09:40:00",
+              "start_clock": "09:40:00",
+              "end_clock": "10:45:00",
+              "status": "EXPIRED",
+              "end_state": "SHRUNK",
+              "permit_id": "PERMIT-OPEN-1",
+              "used_order_ids": [],
+              "shrink_history": [
+                {
+                  "ts": 38400,
+                  "clock": "10:40:00",
+                  "old_end_ts": 52200,
+                  "old_end_clock": "14:30:00",
+                  "new_end_ts": 38700,
+                  "new_end_clock": "10:45:00",
+                  "reason": "以不变的挂单材料缩掉授权时窗"
+                }
+              ]
+            }
+          ],
+          "transfers": [],
+          "service_slices": [
+            {
+              "order_id": "O-0001",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:35:00",
+              "end_clock": "11:00:00",
+              "seconds": 5100,
+              "minutes": 85,
+              "lots": 1,
+              "status_at_end": "FILLED"
+            },
+            {
+              "order_id": "O-0001",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "start_clock": "13:00:00",
+              "end_clock": "13:45:00",
+              "seconds": 2700,
+              "minutes": 45,
+              "lots": 1,
+              "status_at_end": "FILLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:36:00",
+              "end_clock": "11:00:00",
+              "seconds": 5040,
+              "minutes": 84,
+              "lots": 2,
+              "status_at_end": "PARTIALLY_FILLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "start_clock": "13:00:00",
+              "end_clock": "13:45:00",
+              "seconds": 2700,
+              "minutes": 45,
+              "lots": 2,
+              "status_at_end": "PARTIALLY_FILLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "start_clock": "13:45:00",
+              "end_clock": "15:00:00",
+              "seconds": 4500,
+              "minutes": 75,
+              "lots": 1,
+              "status_at_end": "PARTIALLY_FILLED"
+            }
+          ],
+          "duration": {
+            "by_venue_contract": [
+              {
+                "venue": "A",
+                "commitment_id": "C-A",
+                "client_id": "R-A",
+                "open_seconds": 7800,
+                "lot_seconds": 7800,
+                "slices": 2,
+                "open_minutes": 130,
+                "order_ids": [
+                  "O-0001"
+                ]
+              },
+              {
+                "venue": "A",
+                "commitment_id": "C-B",
+                "client_id": "R-B",
+                "open_seconds": 12240,
+                "lot_seconds": 19980,
+                "slices": 3,
+                "open_minutes": 204,
+                "order_ids": [
+                  "O-0002"
+                ]
+              }
+            ],
+            "total_open_seconds": 20040
+          },
+          "suspended_seconds": 14400,
+          "orders": [
+            {
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 2,
+              "remaining": 0,
+              "status": "FILLED",
+              "created_clock": "09:35:00",
+              "terminal_clock": "13:45:00",
+              "commitment_id": "C-A",
+              "lock_id": "LK-A"
+            },
+            {
+              "order_id": "O-0002",
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 1,
+              "remaining": 1,
+              "status": "PARTIALLY_FILLED",
+              "created_clock": "09:36:00",
+              "terminal_clock": null,
+              "commitment_id": "C-B",
+              "lock_id": "LK-B"
+            }
+          ],
+          "fills": [
+            {
+              "fill_id": "F-0001",
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "venue": "A",
+              "lots": 1,
+              "clock": "09:35:00",
+              "lock_id": "LK-A"
+            },
+            {
+              "fill_id": "F-0002",
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "venue": "A",
+              "lots": 1,
+              "clock": "13:45:00",
+              "lock_id": "LK-A"
+            },
+            {
+              "fill_id": "F-0003",
+              "order_id": "O-0002",
+              "target_id": "T-B",
+              "venue": "A",
+              "lots": 1,
+              "clock": "13:45:00",
+              "lock_id": "LK-B"
+            }
+          ]
+        },
+        "events": [
+          {
+            "eid": "S6S-TA",
+            "ts": 33600,
+            "clock": "09:20:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 1,
+              "name": "A 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6S-TB",
+            "ts": 33660,
+            "clock": "09:21:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 2,
+              "name": "B 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6S-QA",
+            "ts": 33900,
+            "clock": "09:25:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6S-QB",
+            "ts": 33960,
+            "clock": "09:26:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6S-LA",
+            "ts": 34080,
+            "clock": "09:28:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-A",
+              "commitment_id": "C-A",
+              "confirm_id": "CF-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6S-LB",
+            "ts": 34140,
+            "clock": "09:29:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-B",
+              "commitment_id": "C-B",
+              "confirm_id": "CF-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6S-BID1",
+            "ts": 34260,
+            "clock": "09:31:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-A1",
+              "venue": "A",
+              "symbol": "600016.SH",
+              "price_cents": 1000,
+              "lots": 1
+            }
+          },
+          {
+            "eid": "S6S-RUN-A",
+            "ts": 34500,
+            "clock": "09:35:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "run_id": "S6S-RA"
+            }
+          },
+          {
+            "eid": "S6S-RUN-B",
+            "ts": 34560,
+            "clock": "09:36:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "run_id": "S6S-RB"
+            }
+          },
+          {
+            "eid": "S6S-PASS",
+            "ts": 34800,
+            "clock": "09:40:00",
+            "type": "ISSUE_PASS",
+            "payload": {
+              "pass_id": "PASS-S",
+              "venue": "A",
+              "client_id": "R-A",
+              "target_id": "T-A",
+              "end_ts": 52200,
+              "permit_id": "PERMIT-OPEN-1"
+            }
+          },
+          {
+            "eid": "S6S-SHRINK",
+            "ts": 38400,
+            "clock": "10:40:00",
+            "type": "SHRINK_PASS",
+            "payload": {
+              "pass_id": "PASS-S",
+              "new_end_ts": 38700,
+              "reason": "以不变的挂单材料缩掉授权时窗"
+            }
+          },
+          {
+            "eid": "S6S-CLOSE",
+            "ts": 39600,
+            "clock": "11:00:00",
+            "type": "HALL_CLOSE",
+            "payload": {
+              "venue": "A",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A"
+            }
+          },
+          {
+            "eid": "S6S-REOPEN",
+            "ts": 46800,
+            "clock": "13:00:00",
+            "type": "HALL_REOPEN",
+            "payload": {
+              "venue": "A",
+              "rematch": false
+            }
+          },
+          {
+            "eid": "S6S-RUN-A-LATE",
+            "ts": 47700,
+            "clock": "13:15:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "run_id": "S6S-RA-LATE"
+            }
+          },
+          {
+            "eid": "S6S-BID2",
+            "ts": 49500,
+            "clock": "13:45:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-A2",
+              "venue": "A",
+              "symbol": "600016.SH",
+              "price_cents": 1000,
+              "lots": 2
+            }
+          },
+          {
+            "eid": "S6S-END",
+            "ts": 54000,
+            "clock": "15:00:00",
+            "type": "CLOSE",
+            "payload": {}
+          }
+        ]
+      },
+      {
+        "scenario_id": "S6-transfer-backup",
+        "title": "可转服务时长迁移备用场（部分成交先分离）",
+        "violations": [],
+        "audit_clean": true,
+        "inspect": {
+          "sessions": [
+            {
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "kind": "REGULAR",
+              "open_ts": 34200,
+              "open_clock": "09:30:00",
+              "close_ts": 39600,
+              "close_clock": "11:00:00",
+              "open_seconds": 5400
+            },
+            {
+              "venue": "A",
+              "session_id": "A-SESS-0001",
+              "kind": "REOPENED",
+              "open_ts": 46800,
+              "open_clock": "13:00:00",
+              "close_ts": 54000,
+              "close_clock": "15:00:00",
+              "open_seconds": 7200
+            },
+            {
+              "venue": "B",
+              "session_id": "B-BACKUP-1",
+              "kind": "BACKUP",
+              "open_ts": 45000,
+              "open_clock": "12:30:00",
+              "close_ts": 50400,
+              "close_clock": "14:00:00",
+              "open_seconds": 5400
+            }
+          ],
+          "closures": [
+            {
+              "venue": "A",
+              "close_clock": "11:00:00",
+              "reopen_clock": "13:00:00",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A",
+              "reason": ""
+            }
+          ],
+          "timeline": [
+            {
+              "ts": 34500,
+              "clock": "09:35:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 34500,
+              "clock": "09:35:00",
+              "kind": "PARTIAL_FILL",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "部分成交 1 手，剩余续挂"
+            },
+            {
+              "ts": 34560,
+              "clock": "09:36:00",
+              "kind": "SUBMITTED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "委托已挂出并占用锁券，进入纸面回放"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 39600,
+              "clock": "11:00:00",
+              "kind": "HALL_SUSPENDED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "临时关厅：挂单保留，服务计时暂停"
+            },
+            {
+              "ts": 45300,
+              "clock": "12:35:00",
+              "kind": "TRANSFERRED",
+              "order_id": "O-0001",
+              "venue": "A",
+              "lots": 1,
+              "detail": "可转服务时长 1 手迁向 B"
+            },
+            {
+              "ts": 45300,
+              "clock": "12:35:00",
+              "kind": "REOPENED",
+              "order_id": "O-0003",
+              "venue": "B",
+              "lots": 1,
+              "detail": "原场 A 委托 O-0001 的续段在 B 再开放"
+            },
+            {
+              "ts": 45360,
+              "clock": "12:36:00",
+              "kind": "TRANSFERRED",
+              "order_id": "O-0002",
+              "venue": "A",
+              "lots": 2,
+              "detail": "可转服务时长 2 手迁向 B"
+            },
+            {
+              "ts": 45360,
+              "clock": "12:36:00",
+              "kind": "REOPENED",
+              "order_id": "O-0004",
+              "venue": "B",
+              "lots": 2,
+              "detail": "原场 A 委托 O-0002 的续段在 B 再开放"
+            },
+            {
+              "ts": 45600,
+              "clock": "12:40:00",
+              "kind": "FILLED",
+              "order_id": "O-0003",
+              "venue": "B",
+              "lots": 0,
+              "detail": "全部成交"
+            },
+            {
+              "ts": 45600,
+              "clock": "12:40:00",
+              "kind": "FILLED",
+              "order_id": "O-0004",
+              "venue": "B",
+              "lots": 0,
+              "detail": "全部成交"
+            }
+          ],
+          "passes": [],
+          "transfers": [
+            {
+              "order_id": "O-0001",
+              "new_order_id": "O-0003",
+              "from_venue": "A",
+              "to_venue": "B",
+              "lots": 1,
+              "clock": "12:35:00",
+              "from_session_id": "",
+              "to_session_id": "B-BACKUP-1"
+            },
+            {
+              "order_id": "O-0002",
+              "new_order_id": "O-0004",
+              "from_venue": "A",
+              "to_venue": "B",
+              "lots": 2,
+              "clock": "12:36:00",
+              "from_session_id": "",
+              "to_session_id": "B-BACKUP-1"
+            }
+          ],
+          "service_slices": [
+            {
+              "order_id": "O-0001",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:35:00",
+              "end_clock": "11:00:00",
+              "seconds": 5100,
+              "minutes": 85,
+              "lots": 1,
+              "status_at_end": "TRANSFERRED"
+            },
+            {
+              "order_id": "O-0003",
+              "client_id": "R-A",
+              "commitment_id": "C-A",
+              "venue": "B",
+              "session_id": "B-BACKUP-1",
+              "start_clock": "12:35:00",
+              "end_clock": "12:40:00",
+              "seconds": 300,
+              "minutes": 5,
+              "lots": 1,
+              "status_at_end": "FILLED"
+            },
+            {
+              "order_id": "O-0002",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "A",
+              "session_id": "A-REGULAR",
+              "start_clock": "09:36:00",
+              "end_clock": "11:00:00",
+              "seconds": 5040,
+              "minutes": 84,
+              "lots": 2,
+              "status_at_end": "TRANSFERRED"
+            },
+            {
+              "order_id": "O-0004",
+              "client_id": "R-B",
+              "commitment_id": "C-B",
+              "venue": "B",
+              "session_id": "B-BACKUP-1",
+              "start_clock": "12:36:00",
+              "end_clock": "12:40:00",
+              "seconds": 240,
+              "minutes": 4,
+              "lots": 2,
+              "status_at_end": "FILLED"
+            }
+          ],
+          "duration": {
+            "by_venue_contract": [
+              {
+                "venue": "A",
+                "commitment_id": "C-A",
+                "client_id": "R-A",
+                "open_seconds": 5100,
+                "lot_seconds": 5100,
+                "slices": 1,
+                "open_minutes": 85,
+                "order_ids": [
+                  "O-0001"
+                ]
+              },
+              {
+                "venue": "A",
+                "commitment_id": "C-B",
+                "client_id": "R-B",
+                "open_seconds": 5040,
+                "lot_seconds": 10080,
+                "slices": 1,
+                "open_minutes": 84,
+                "order_ids": [
+                  "O-0002"
+                ]
+              },
+              {
+                "venue": "B",
+                "commitment_id": "C-A",
+                "client_id": "R-A",
+                "open_seconds": 300,
+                "lot_seconds": 300,
+                "slices": 1,
+                "open_minutes": 5,
+                "order_ids": [
+                  "O-0003"
+                ]
+              },
+              {
+                "venue": "B",
+                "commitment_id": "C-B",
+                "client_id": "R-B",
+                "open_seconds": 240,
+                "lot_seconds": 480,
+                "slices": 1,
+                "open_minutes": 4,
+                "order_ids": [
+                  "O-0004"
+                ]
+              }
+            ],
+            "total_open_seconds": 10680
+          },
+          "suspended_seconds": 11460,
+          "orders": [
+            {
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 1,
+              "remaining": 1,
+              "status": "TRANSFERRED",
+              "created_clock": "09:35:00",
+              "terminal_clock": "12:35:00",
+              "commitment_id": "C-A",
+              "lock_id": "LK-A"
+            },
+            {
+              "order_id": "O-0002",
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "venue": "A",
+              "origin_venue": "A",
+              "transfer_of": "",
+              "qty": 2,
+              "filled": 0,
+              "remaining": 2,
+              "status": "TRANSFERRED",
+              "created_clock": "09:36:00",
+              "terminal_clock": "12:36:00",
+              "commitment_id": "C-B",
+              "lock_id": "LK-B"
+            },
+            {
+              "order_id": "O-0003",
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "venue": "B",
+              "origin_venue": "A",
+              "transfer_of": "O-0001",
+              "qty": 1,
+              "filled": 1,
+              "remaining": 0,
+              "status": "FILLED",
+              "created_clock": "12:35:00",
+              "terminal_clock": "12:40:00",
+              "commitment_id": "C-A",
+              "lock_id": "LK-A"
+            },
+            {
+              "order_id": "O-0004",
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "venue": "B",
+              "origin_venue": "A",
+              "transfer_of": "O-0002",
+              "qty": 2,
+              "filled": 2,
+              "remaining": 0,
+              "status": "FILLED",
+              "created_clock": "12:36:00",
+              "terminal_clock": "12:40:00",
+              "commitment_id": "C-B",
+              "lock_id": "LK-B"
+            }
+          ],
+          "fills": [
+            {
+              "fill_id": "F-0001",
+              "order_id": "O-0001",
+              "target_id": "T-A",
+              "venue": "A",
+              "lots": 1,
+              "clock": "09:35:00",
+              "lock_id": "LK-A"
+            },
+            {
+              "fill_id": "F-0002",
+              "order_id": "O-0003",
+              "target_id": "T-A",
+              "venue": "B",
+              "lots": 1,
+              "clock": "12:40:00",
+              "lock_id": "LK-A"
+            },
+            {
+              "fill_id": "F-0003",
+              "order_id": "O-0004",
+              "target_id": "T-B",
+              "venue": "B",
+              "lots": 2,
+              "clock": "12:40:00",
+              "lock_id": "LK-B"
+            }
+          ]
+        },
+        "events": [
+          {
+            "eid": "S6T-TA",
+            "ts": 33600,
+            "clock": "09:20:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "client_id": "R-A",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 1,
+              "name": "A 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6T-TB",
+            "ts": 33660,
+            "clock": "09:21:00",
+            "type": "REGISTER_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "client_id": "R-B",
+              "symbol": "600016.SH",
+              "desired_lots": 2,
+              "limit_cents": 1000,
+              "freeze_at": 34200,
+              "tif": "DAY",
+              "venues": [
+                "A"
+              ],
+              "priority": 2,
+              "name": "B 客户合约：DAY 挂 2 手"
+            }
+          },
+          {
+            "eid": "S6T-QA",
+            "ts": 33900,
+            "clock": "09:25:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6T-QB",
+            "ts": 33960,
+            "clock": "09:26:00",
+            "type": "QUOTE",
+            "payload": {
+              "commitment_id": "C-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "ref_lots": 2,
+              "valid_until": 54000
+            }
+          },
+          {
+            "eid": "S6T-LA",
+            "ts": 34080,
+            "clock": "09:28:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-A",
+              "commitment_id": "C-A",
+              "confirm_id": "CF-A",
+              "lender_id": "L1",
+              "alias_id": "L1-A",
+              "batch_id": "B-S6-1",
+              "symbol": "600016.SH",
+              "client_id": "R-A",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6T-LB",
+            "ts": 34140,
+            "clock": "09:29:00",
+            "type": "CONFIRM",
+            "payload": {
+              "lock_id": "LK-B",
+              "commitment_id": "C-B",
+              "confirm_id": "CF-B",
+              "lender_id": "L2",
+              "alias_id": "L2-A",
+              "batch_id": "B-S6-2",
+              "symbol": "600016.SH",
+              "client_id": "R-B",
+              "lots": 2,
+              "valid_until": 54000,
+              "dispatch": false
+            }
+          },
+          {
+            "eid": "S6T-BID1",
+            "ts": 34260,
+            "clock": "09:31:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-A1",
+              "venue": "A",
+              "symbol": "600016.SH",
+              "price_cents": 1000,
+              "lots": 1
+            }
+          },
+          {
+            "eid": "S6T-RUN-A",
+            "ts": 34500,
+            "clock": "09:35:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-A",
+              "run_id": "S6T-RA"
+            }
+          },
+          {
+            "eid": "S6T-RUN-B",
+            "ts": 34560,
+            "clock": "09:36:00",
+            "type": "RUN_TARGET",
+            "payload": {
+              "target_id": "T-B",
+              "run_id": "S6T-RB"
+            }
+          },
+          {
+            "eid": "S6T-CLOSE",
+            "ts": 39600,
+            "clock": "11:00:00",
+            "type": "HALL_CLOSE",
+            "payload": {
+              "venue": "A",
+              "permit_id": "PERMIT-HALT-1",
+              "announcement_id": "ANN-HALF-DAY",
+              "contract_id": "OPEN-CONTRACT-A"
+            }
+          },
+          {
+            "eid": "S6T-B-OPEN",
+            "ts": 45000,
+            "clock": "12:30:00",
+            "type": "HALL_REOPEN",
+            "payload": {
+              "venue": "B",
+              "backup_session": true,
+              "end_ts": 50400,
+              "session_id": "B-BACKUP-1",
+              "rematch": false
+            }
+          },
+          {
+            "eid": "S6T-TX-A",
+            "ts": 45300,
+            "clock": "12:35:00",
+            "type": "TRANSFER_ORDER",
+            "payload": {
+              "to_venue": "B",
+              "to_session_id": "B-BACKUP-1",
+              "order_id": "O-0001"
+            }
+          },
+          {
+            "eid": "S6T-TX-B",
+            "ts": 45360,
+            "clock": "12:36:00",
+            "type": "TRANSFER_ORDER",
+            "payload": {
+              "to_venue": "B",
+              "to_session_id": "B-BACKUP-1",
+              "order_id": "O-0002"
+            }
+          },
+          {
+            "eid": "S6T-BID-B",
+            "ts": 45600,
+            "clock": "12:40:00",
+            "type": "BID_ADD",
+            "payload": {
+              "bid_id": "B-B1",
+              "venue": "B",
+              "symbol": "600016.SH",
+              "price_cents": 1000,
+              "lots": 3
+            }
+          },
+          {
+            "eid": "S6T-A-REOPEN",
+            "ts": 46800,
+            "clock": "13:00:00",
+            "type": "HALL_REOPEN",
+            "payload": {
+              "venue": "A",
+              "rematch": false
+            }
+          },
+          {
+            "eid": "S6T-END",
+            "ts": 54000,
+            "clock": "15:00:00",
+            "type": "CLOSE",
+            "payload": {}
+          }
+        ]
+      }
+    ]
+  }
 }
